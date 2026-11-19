@@ -2,9 +2,8 @@ import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowUpRight, CalendarClock, CircleAlert, FilePenLine, Send } from 'lucide-react';
-import { InstagramIcon, FacebookIcon, TikTokIcon, YoutubeIcon } from '@/src/components/icons/SocialIcons';
+import { ArrowUpRight, CalendarClock, CalendarDays, CircleAlert, FilePenLine, LayoutGrid, Send } from 'lucide-react';
+import OrbitVisual from '@/src/components/OrbitVisual';
 import styles from './home.module.css';
 import PostButton from '@/src/components/PostButton';
 import PostSummary from '@/src/components/PostSummary';
@@ -39,20 +38,21 @@ async function Dashboard() {
     { label: 'Precisam de atenção', key: 'attention', icon: CircleAlert, count: posts.filter(p => p.status === 'failed' || p.publishMayHaveSucceeded).length },
   ];
   return <div className="dashboard">
-    <header className="flex flex-wrap items-center justify-between gap-3 py-5"><span className="dashboard-muted text-sm">{workspace.workspaceName}</span><SignOutButton email={user.email}/></header>
+    <header className="flex flex-wrap items-center justify-between gap-3 pb-6 pt-1"><span className={styles.workspace}><LayoutGrid size={14} aria-hidden="true"/>{workspace.workspaceName}</span><SignOutButton email={user.email}/></header>
     <section className={styles.hero} aria-labelledby="home-headline">
       <div className={styles.intro}>
+        <span className={styles.eyebrow}>Seu conteúdo em movimento</span>
         <h1 id="home-headline">Você cria.<br/><span>Nós publicamos.</span></h1>
         <p>{posts.length ? 'Organize seus conteúdos, programe suas postagens e deixe que nós cuidaremos das publicações por você.' : connect ? 'Conecte o primeiro perfil, agende suas postagens e nós cuidamos do resto' : connections.accounts.length ? `Perfil conectado: ${connections.accounts[0].name}. Sua agenda começa aqui.` : connections.error || 'Acompanhe aqui as publicações da equipe.'}</p>
-        {!posts.length && connect ? <Link className="dashboard-primary" href="/settings/accounts">Conectar uma rede <ArrowUpRight size={16}/></Link> : create ? <PostButton className="dashboard-primary">{posts.length ? 'Nova publicação' : 'Criar primeira publicação'} <ArrowUpRight size={16}/></PostButton> : <Link href="/calendar" className="dashboard-primary">Ver agenda <ArrowUpRight size={16}/></Link>}
+        <div className={styles.actions}>
+          {!posts.length && connect ? <Link className="dashboard-primary" href="/settings/accounts">Conectar uma rede <ArrowUpRight size={16}/></Link> : create ? <PostButton className="dashboard-primary">{posts.length ? 'Nova publicação' : 'Criar primeira publicação'} <ArrowUpRight size={16}/></PostButton> : <Link href="/calendar" className="dashboard-primary">Ver agenda <ArrowUpRight size={16}/></Link>}
+          {(connect || create) && <Link href="/calendar" className={styles.calendarLink}><CalendarDays size={15} aria-hidden="true"/> Ver calendário</Link>}
+        </div>
       </div>
-      <div aria-hidden="true" className={styles.orbit}>
-        <div className={styles.core}><Image src="/icon.png" width={64} height={64} alt=""/></div>
-        {[InstagramIcon, FacebookIcon, YoutubeIcon, TikTokIcon].map((Icon, index) => <span className={styles.satellite} key={index}><Icon size={22}/></span>)}
-      </div>
+      <OrbitVisual />
     </section>
-    {posts.length > 0 && <section className="dashboard-panel mt-5 space-y-3"><h2 className="text-sm font-semibold">Próxima publicação</h2>{next ? <PostSummary post={next} names={names}/> : <p className="dashboard-muted text-sm">Nenhuma publicação pronta para ir ao ar.</p>}</section>}
-    {review && approvals > 0 && <Link href="/approvals" className="dashboard-panel my-3 block">Revisar publicações · {approvals} aguardando aprovação →</Link>}
+    {posts.length > 0 && <section className="dashboard-panel mt-5"><div className={styles.sectionHeading}><h2>Próxima publicação</h2><CalendarClock size={18} aria-hidden="true"/></div>{next ? <PostSummary post={next} names={names}/> : <p className="dashboard-muted text-sm">Nenhuma publicação pronta para ir ao ar.</p>}</section>}
+    {review && approvals > 0 && <Link href="/approvals" className={`dashboard-panel ${styles.approvalLink}`}><span>Revisar publicações <span className="dashboard-muted">· {approvals} aguardando aprovação</span></span><ArrowUpRight size={18} aria-hidden="true"/></Link>}
     <section className="dashboard-stats" aria-label="Resumo das publicações">{counts.map(item => <Link href={`/calendar?status=${item.key}#calendar`} className="dashboard-panel stat-link" key={item.key}><span className={styles.metricIcon} data-status={item.key}><item.icon size={18} aria-hidden="true"/></span><span className="dashboard-muted text-sm">{item.label}</span><p className="mt-2 text-3xl font-semibold">{item.count}</p></Link>)}</section>
     {create && drafts[0] && <section className="dashboard-panel my-5 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><h2 className="text-sm font-semibold">Último rascunho</h2><p className="dashboard-muted truncate">{drafts[0].caption || 'Sem legenda'}</p></div><PostButton post={drafts[0]} className="dashboard-link">Continuar rascunho →</PostButton></section>}
     <CalendarSummary posts={posts}/>

@@ -58,10 +58,10 @@ export default function InstagramAccounts({
           role={message.tone === 'error' ? 'alert' : 'status'}
           className={`flex items-start gap-2 rounded-xl border p-3 text-xs leading-5 ${
             message.tone === 'success'
-              ? 'border-emerald-400/20 bg-emerald-400/[0.05] text-emerald-100'
+              ? 'border-emerald-400/20 bg-emerald-400/[0.05] text-positive'
               : message.tone === 'error'
-                ? 'border-rose-400/20 bg-rose-400/[0.05] text-rose-100'
-                : 'border-indigo-400/20 bg-indigo-400/[0.05] text-indigo-100'
+                ? 'border-rose-400/20 bg-rose-400/[0.05] text-negative'
+                : 'border-brand-400/20 bg-brand-400/[0.05] text-brand-100'
           }`}
         >
           {message.tone === 'success' ? (
@@ -73,15 +73,15 @@ export default function InstagramAccounts({
         </div>
       )}
 
-      <div className="rounded-2xl border border-white/[0.07] bg-[#11151f] p-5 sm:p-7">
+      <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-pink-400/15 bg-pink-400/[0.08] text-pink-200">
               <InstagramIcon size={20} />
             </span>
             <div>
-              <h2 className="font-semibold text-white">Instagram</h2>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
+              <h2 className="font-semibold text-heading">Instagram</h2>
+              <p className="mt-1 text-xs leading-5 text-muted">
                 Conecte uma conta profissional Business ou Creator para preparar a publicação via API.
               </p>
             </div>
@@ -92,22 +92,22 @@ export default function InstagramAccounts({
               aria-disabled={!hasMongo || !hasEncryptionKey || !isOAuthConfigured}
               className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-xs font-semibold transition ${
                 hasMongo && hasEncryptionKey && isOAuthConfigured
-                  ? 'bg-indigo-500 text-white hover:bg-indigo-400'
-                  : 'pointer-events-none border border-white/10 bg-white/[0.03] text-slate-500'
+                  ? 'bg-brand-500 text-white hover:bg-brand-600'
+                  : 'pointer-events-none border border-line bg-raised text-muted'
               }`}
             >
               <Link2 size={15} />
               Conectar Instagram
             </a>
           ) : (
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted">
               Conexões gerenciadas por admins
             </span>
           )}
         </div>
 
         {(!hasMongo || !hasEncryptionKey || !isOAuthConfigured) && (
-          <div className="mt-5 space-y-2 rounded-xl border border-amber-300/10 bg-amber-300/[0.035] p-3 text-[11px] leading-5 text-amber-100/75">
+          <div className="mt-5 space-y-2 rounded-xl border border-amber-300/10 bg-amber-300/[0.035] p-3 text-[11px] leading-5 text-warning/75">
             {!hasMongo && <p>Configure MONGODB_URI para armazenar contas.</p>}
             {!hasEncryptionKey && (
               <p>
@@ -124,19 +124,19 @@ export default function InstagramAccounts({
           </div>
         )}
 
-        <div className="mt-6 border-t border-white/[0.06] pt-5">
+        <div className="mt-6 border-t border-line pt-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-medium text-slate-200">Contas conectadas</h3>
-            <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11px] text-slate-400">
+            <h3 className="text-sm font-medium text-foreground">Contas conectadas</h3>
+            <span className="rounded-full bg-raised px-2.5 py-1 text-[11px] text-muted">
               {accounts.length}
             </span>
           </div>
 
           {accounts.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center">
-              <InstagramIcon size={22} className="mx-auto text-slate-600" />
-              <p className="mt-3 text-sm text-slate-400">Nenhuma conta conectada</p>
-              <p className="mt-1 text-xs text-slate-600">
+            <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center">
+              <InstagramIcon size={22} className="mx-auto text-muted" />
+              <p className="mt-3 text-sm text-muted">Nenhuma conta conectada</p>
+              <p className="mt-1 text-xs text-muted">
                 As permissões solicitadas são básicas e de publicação.
               </p>
             </div>
@@ -146,17 +146,17 @@ export default function InstagramAccounts({
                 return (
                   <div
                     key={account.id}
-                    className="flex flex-col gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-xl border border-line bg-raised p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pink-400/10 text-pink-200">
                         <InstagramIcon size={16} />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-100">
+                        <p className="truncate text-sm font-medium text-foreground">
                           @{account.accountName}
                         </p>
-                        <p className="mt-1 text-[11px] text-slate-500">
+                        <p className="mt-1 text-[11px] text-muted">
                           Token válido até{' '}
                           {new Date(account.expiresAt).toLocaleDateString('pt-BR')}
                         </p>
@@ -164,14 +164,14 @@ export default function InstagramAccounts({
                     </div>
                     <div className="flex items-center gap-2">
                       {account.isDefault ? (
-                        <span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-2.5 py-1 text-[10px] font-medium text-emerald-200">
+                        <span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-2.5 py-1 text-[10px] font-medium text-positive">
                           Padrão
                         </span>
                       ) : canManageAccounts ? (
                         <form action={makeDefaultInstagramAccount.bind(null, account.id)}>
                           <button
                             type="submit"
-                            className="inline-flex h-8 items-center rounded-lg border border-white/[0.08] px-2.5 text-[11px] text-slate-300 transition hover:bg-white/[0.05]"
+                            className="inline-flex h-8 items-center rounded-lg border border-line px-2.5 text-[11px] text-foreground transition hover:bg-raised"
                           >
                             Definir padrão
                           </button>
@@ -183,7 +183,7 @@ export default function InstagramAccounts({
                             <button
                               type="submit"
                               title="Renovar após 24 horas, enquanto o token ainda for válido"
-                              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.08] px-2.5 text-[11px] text-slate-300 transition hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-40"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[11px] text-foreground transition hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <RefreshCw size={13} />
                               Renovar
@@ -192,7 +192,7 @@ export default function InstagramAccounts({
                           <form action={disconnectInstagramAccount.bind(null, account.id)}>
                             <button
                               type="submit"
-                              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-400/15 px-2.5 text-[11px] text-rose-200 transition hover:bg-rose-400/[0.08]"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-400/15 px-2.5 text-[11px] text-negative transition hover:bg-rose-400/[0.08]"
                             >
                               <Unplug size={13} />
                               Desconectar
@@ -209,8 +209,8 @@ export default function InstagramAccounts({
         </div>
       </div>
 
-      <div className="flex items-start gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-[11px] leading-5 text-slate-500">
-        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-emerald-300/70" />
+      <div className="flex items-start gap-2 rounded-xl border border-line bg-raised p-3 text-[11px] leading-5 text-muted">
+        <ShieldCheck size={15} className="mt-0.5 shrink-0 text-positive/70" />
         Os tokens são criptografados com AES-256-GCM antes de serem salvos. A
         conta padrão é usada ao publicar posts agendados para o Instagram.
       </div>

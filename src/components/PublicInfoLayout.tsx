@@ -11,11 +11,11 @@ async function PublicInfoContent({title, children}: {title:string; children:Reac
   const operator = process.env.LEGAL_OPERATOR_NAME?.trim();
   const contact = process.env.SUPPORT_EMAIL?.trim();
   const validContact = contact && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contact);
-  return <main className="mx-auto w-full max-w-3xl space-y-6 px-6 py-12 text-slate-200">
+  return <main className="public-info space-y-6 text-foreground">
     <h1 className="text-3xl font-semibold">{title}</h1>
-    {(!operator || !validContact) && <p role="status" className="rounded border border-amber-300/30 p-3 text-sm text-amber-200">Ambiente de preparação. Os dados do responsável e o contato de suporte precisam ser preenchidos antes da abertura ao público.</p>}
+    {(!operator || !validContact) && <p role="status" className="rounded border border-amber-300/30 p-3 text-sm text-warning">Ambiente de preparação. Os dados do responsável e o contato de suporte precisam ser preenchidos antes da abertura ao público.</p>}
     <div className="space-y-5 leading-7">{children}</div>
-    <footer className="space-y-3 border-t border-white/10 pt-6 text-sm text-slate-400">
+    <footer className="space-y-3 border-t border-line pt-6 text-sm text-muted">
       {operator && <p>Responsável: {operator}</p>}
       {validContact && <p>Contato: <a className="underline" href={`mailto:${contact}`}>{contact}</a></p>}
       <nav className="flex flex-wrap gap-4" aria-label="Informações públicas">

@@ -87,14 +87,14 @@ const platforms: {
     id: 'tiktok',
     label: 'TikTok',
     Icon: TikTokIcon,
-    activeClass: 'border-cyan-300/50 bg-cyan-400/15 text-cyan-100 shadow-sm shadow-cyan-400/10',
-    badgeClass: 'bg-slate-900 border border-cyan-400/40 text-cyan-200',
+    activeClass: 'border-cyan-300/50 bg-cyan-400/15 text-accent shadow-sm shadow-cyan-400/10',
+    badgeClass: 'bg-slate-900 border border-cyan-400/40 text-[#67e8f9]',
   },
   {
     id: 'youtube',
     label: 'YouTube',
     Icon: YoutubeIcon,
-    activeClass: 'border-red-400/50 bg-red-500/15 text-red-200 shadow-sm shadow-red-500/10',
+    activeClass: 'border-red-400/50 bg-red-500/15 text-negative shadow-sm shadow-red-500/10',
     badgeClass: 'bg-red-600 text-white',
   },
 ];
@@ -938,24 +938,24 @@ function PostModalContent({
         event.preventDefault();
         handleRequestClose();
       }}
-      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-[#05070c]/85 p-2 text-slate-200 backdrop-blur-md sm:p-4"
+      className="studio-dialog fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-black/65 p-2 text-foreground backdrop-blur-md sm:p-4"
     >
-      <section className="relative flex h-[95dvh] w-[98vw] max-w-[1400px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11151f] shadow-2xl shadow-black/70">
+      <section className="relative flex h-[95dvh] w-[98vw] max-w-[1400px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/70">
         {/* Top Header */}
-        <header className="flex shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#11151f] px-5 py-3.5 sm:px-7">
+        <header className="flex shrink-0 items-center justify-between border-b border-line bg-surface px-5 py-3.5 sm:px-7">
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline rounded-lg bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+            <span className="hidden sm:inline rounded-lg bg-brand-500/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-brand-300">
               Estúdio de Publicação
             </span>
             <h2
               id="post-modal-title"
-              className="text-base font-semibold text-white sm:text-lg"
+              className="text-base font-semibold text-heading sm:text-lg"
             >
               {selectedPost ? 'Editar publicação' : 'Agendar publicação'}
             </h2>
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden text-xs text-slate-500 sm:inline">
+            <span className="hidden text-xs text-muted sm:inline">
               Proteção ativa: clicar fora não fecha a janela
             </span>
             <button
@@ -963,7 +963,7 @@ function PostModalContent({
               onClick={handleRequestClose}
               disabled={isBusy || isUploading}
               aria-label="Fechar"
-              className="rounded-lg border border-white/10 p-2 text-slate-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
+              className="rounded-lg border border-line p-2 text-muted transition hover:bg-raised hover:text-heading disabled:opacity-50"
             >
               <X size={18} />
             </button>
@@ -974,11 +974,11 @@ function PostModalContent({
         {(selectedPost?.errorLog ||
           lockedPost ||
           selectedPost?.platformStatuses?.length) && (
-          <div className="shrink-0 space-y-2 border-b border-white/[0.07] bg-[#0c1018] px-5 py-3 sm:px-7">
+          <div className="shrink-0 space-y-2 border-b border-line bg-background px-5 py-3 sm:px-7">
             {selectedPost?.errorLog && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-rose-100"
+                className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-negative"
               >
                 {selectedPost.publishMayHaveSucceeded && (
                   <strong className="font-semibold">Resultado incerto: </strong>
@@ -987,8 +987,8 @@ function PostModalContent({
               </div>
             )}
             {lockedPost && (
-              <div className="flex items-center gap-2 rounded-xl border border-amber-300/15 bg-amber-300/[0.05] p-2.5 text-xs text-amber-100">
-                <AlertCircle size={15} className="shrink-0 text-amber-200" />
+              <div className="flex items-center gap-2 rounded-xl border border-amber-300/15 bg-amber-300/[0.05] p-2.5 text-xs text-warning">
+                <AlertCircle size={15} className="shrink-0 text-warning" />
                 {selectedPost?.publishMayHaveSucceeded
                   ? 'Uma rede pode ter publicado este post. Ele está bloqueado para evitar duplicidade.'
                   : 'Publicações em andamento ou já publicadas não podem ser alteradas.'}
@@ -996,15 +996,15 @@ function PostModalContent({
             )}
             {selectedPost?.platformStatuses?.length ? (
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="font-semibold text-slate-300">
+                <span className="font-semibold text-foreground">
                   Status por canal:
                 </span>
                 {selectedPost.platformStatuses.map((result) => (
                   <span
                     key={result.platform}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#171c28] px-2.5 py-1"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-raised px-2.5 py-1"
                   >
-                    <strong className="capitalize text-white">
+                    <strong className="capitalize text-heading">
                       {result.platform}:
                     </strong>{' '}
                     <span>
@@ -1021,7 +1021,7 @@ function PostModalContent({
                       result.platform === 'youtube' &&
                       result.externalId && (
                         <a
-                          className="ml-1 text-indigo-300 underline"
+                          className="ml-1 text-brand-300 underline"
                           target="_blank"
                           rel="noopener noreferrer"
                           href={`https://www.youtube.com/watch?v=${encodeURIComponent(result.externalId)}`}
@@ -1032,11 +1032,11 @@ function PostModalContent({
                   </span>
                 ))}
                 {selectedPost?.history?.length ? (
-                  <details className="text-xs text-slate-400">
-                    <summary className="cursor-pointer hover:text-slate-200">
+                  <details className="text-xs text-muted">
+                    <summary className="cursor-pointer hover:text-foreground">
                       Histórico ({selectedPost.history.length})
                     </summary>
-                    <ol className="mt-1 space-y-0.5 rounded-lg border border-white/10 bg-[#11151f] p-2">
+                    <ol className="mt-1 space-y-0.5 rounded-lg border border-line bg-surface p-2">
                       {selectedPost.history.map((h, i) => (
                         <li key={i} className="text-[11px]">
                           {h.at} — {historyEventLabel(h.event)}{' '}
@@ -1060,13 +1060,13 @@ function PostModalContent({
         >
           <div className="studio-layout">
             <section className="studio-targets">
-              <h3>Onde publicar?</h3>
+            <h3><Send size={16} aria-hidden="true"/> Onde publicar?</h3>
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="text-xs font-semibold text-foreground">
                     Redes sociais
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-muted">
                     Clique para ativar/desativar
                   </span>
                 </div>
@@ -1082,14 +1082,14 @@ function PostModalContent({
                         className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-xs font-medium transition ${
                           isSelected
                             ? activeClass
-                            : 'border-white/[0.08] bg-[#0c1018] text-slate-400 hover:border-white/20 hover:text-slate-200'
+                            : 'border-line bg-background text-muted hover:border-line hover:text-foreground'
                         }`}
                       >
                         <span
                           className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
                             isSelected
                               ? badgeClass
-                              : 'bg-white/[0.06] text-slate-400'
+                              : 'bg-raised text-muted'
                           }`}
                         >
                           <Icon size={16} />
@@ -1105,7 +1105,7 @@ function PostModalContent({
 
                 {/* Format selector row for selected platforms (e.g. Feed / Reels / Carrossel / Story) */}
                 {selectedPlatforms.length > 0 && (
-                  <div className="mt-3 space-y-2 rounded-xl border border-white/[0.07] bg-[#0c1018] p-3">
+                  <div className="mt-3 space-y-2 rounded-xl border border-line bg-background p-3">
                     {selectedPlatforms.map((platform) => {
                       const meta = platforms.find((p) => p.id === platform)!;
                       const dest = destinations.find(
@@ -1124,7 +1124,7 @@ function PostModalContent({
                           key={platform}
                           className="flex flex-wrap items-center justify-between gap-2 text-xs"
                         >
-                          <span className="font-medium text-slate-300">
+                          <span className="font-medium text-foreground">
                             Formato {meta.label}:
                           </span>
                           <div className="flex flex-wrap gap-1">
@@ -1139,8 +1139,8 @@ function PostModalContent({
                                 }
                                 className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
                                   currentFormat === f.value
-                                    ? 'bg-indigo-500 text-white'
-                                    : 'bg-[#171c28] text-slate-400 hover:text-slate-200'
+                                    ? 'bg-brand-500 text-white'
+                                    : 'bg-raised text-muted hover:text-foreground'
                                 }`}
                               >
                                 {f.value === 'feed'
@@ -1160,7 +1160,7 @@ function PostModalContent({
                     })}
                     {destinations.find((d) => d.platform === 'instagram')
                       ?.format === 'story' && (
-                      <p className="text-[11px] text-amber-200">
+                      <p className="text-[11px] text-warning">
                         Story aceita 1 foto ou vídeo e não exibe legenda de
                         texto.
                       </p>
@@ -1170,10 +1170,10 @@ function PostModalContent({
               </div>
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="text-xs font-semibold text-foreground">
                     Perfis de destino
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-muted">
                     {accounts.length}{' '}
                     {accounts.length === 1 ? 'conta ativa' : 'contas ativas'}
                   </span>
@@ -1182,14 +1182,14 @@ function PostModalContent({
                 {accountNotice ? (
                   <div
                     role="status"
-                    className="rounded-xl border border-amber-300/15 bg-amber-300/[0.04] p-3 text-xs text-amber-200"
+                    className="rounded-xl border border-amber-300/15 bg-amber-300/[0.04] p-3 text-xs text-warning"
                   >
                     {accountNotice}
                   </div>
                 ) : (
-                  <div className="space-y-2 rounded-xl border border-white/[0.08] bg-[#0c1018] p-3">
+                  <div className="space-y-2 rounded-xl border border-line bg-background p-3">
                     {selectedPlatforms.length === 0 ? (
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-muted">
                         Selecione uma rede acima para escolher o perfil.
                       </p>
                     ) : (
@@ -1203,7 +1203,7 @@ function PostModalContent({
                         return (
                           <div
                             key={platform}
-                            className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-[#141926] px-3 py-2"
+                            className="flex items-center justify-between gap-2 rounded-lg border border-line bg-raised px-3 py-2"
                           >
                             <div className="flex items-center gap-2">
                               <span
@@ -1211,7 +1211,7 @@ function PostModalContent({
                               >
                                 {profileName ? <span aria-hidden="true" className="text-[10px] font-bold">{profileName.replace(/^@/, '').slice(0,2).toLocaleUpperCase('pt-BR')}</span> : <meta.Icon size={13}/>}
                               </span>
-                              <span className="text-xs font-medium text-slate-200">
+                              <span className="text-xs font-medium text-foreground">
                                 <meta.Icon size={12} className="inline"/> {meta.label}
                               </span>
                             </div>
@@ -1223,7 +1223,7 @@ function PostModalContent({
                                   accountId: e.target.value,
                                 })
                               }
-                              className="max-w-[190px] truncate rounded-md border border-white/10 bg-[#0c1018] px-2.5 py-1 text-xs text-slate-200 outline-none focus:border-indigo-400/50"
+                              className="max-w-[190px] truncate rounded-md border border-line bg-background px-2.5 py-1 text-xs text-foreground outline-none focus:border-brand-400/50"
                             >
                               <option value="">Selecione uma conta</option>
                               {platformAccounts.map((a) => (
@@ -1241,12 +1241,12 @@ function PostModalContent({
               </div>
             </section>
             <section className="studio-content">
-              <h3>O que publicar?</h3>
+            <h3><FileText size={16} aria-hidden="true"/> O que publicar?</h3>
               <div className="flex flex-1 flex-col">
                 <div className="mb-2 flex items-center justify-between">
                   <label
                     htmlFor="post-caption"
-                    className="text-xs font-semibold text-slate-200"
+                    className="text-xs font-semibold text-foreground"
                   >
                     Legenda
                   </label>
@@ -1260,7 +1260,7 @@ function PostModalContent({
                           updateDestination(activeCaptionTab, { caption });
                         }
                       }}
-                      className="text-[11px] font-medium text-indigo-300 hover:text-indigo-200"
+                      className="text-[11px] font-medium text-brand-300 hover:text-brand-200"
                     >
                       Copiar texto da aba &ldquo;Todos&rdquo;
                     </button>
@@ -1268,14 +1268,14 @@ function PostModalContent({
                 </div>
 
                 {/* Channel Tabs (Todos + selected channels) */}
-                <div className="flex items-center gap-1 border-b border-white/[0.08] pb-2">
+                <div className="flex items-center gap-1 border-b border-line pb-2">
                   <button
                     type="button"
                     onClick={() => setActiveCaptionTab('all')}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       activeCaptionTab === 'all'
-                        ? 'border-b-2 border-amber-400 bg-white/[0.06] text-white'
-                        : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                        ? 'border-b-2 border-amber-400 bg-raised text-heading'
+                        : 'text-muted hover:bg-raised hover:text-foreground'
                     }`}
                   >
                     Todos
@@ -1301,8 +1301,8 @@ function PostModalContent({
                         title={`Personalizar texto para ${meta.label}`}
                         className={`relative flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                           activeCaptionTab === platform
-                            ? 'border-b-2 border-amber-400 bg-white/[0.08] text-white'
-                            : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                            ? 'border-b-2 border-amber-400 bg-raised text-heading'
+                            : 'text-muted hover:bg-raised hover:text-foreground'
                         }`}
                       >
                         <span
@@ -1322,7 +1322,7 @@ function PostModalContent({
                 </div>
 
                 {/* Editor Box */}
-                <div className="mt-2 flex flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#0c1018] focus-within:border-indigo-400/50">
+                <div className="mt-2 flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-background focus-within:border-brand-400/50">
                   {activeCaptionTab === 'all' ? (
                     <textarea
                       id="post-caption"
@@ -1331,7 +1331,7 @@ function PostModalContent({
                       onChange={(event) => setCaption(event.target.value)}
                       placeholder="Digite o texto principal do seu post (será usado em todas as redes selecionadas)..."
                       rows={9}
-                      className="w-full flex-1 resize-none bg-transparent p-3.5 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-600"
+                      className="w-full flex-1 resize-none bg-transparent p-3.5 text-sm leading-6 text-foreground outline-none placeholder:text-muted"
                     />
                   ) : activeCaptionTab === 'tiktok' ? (
                     <textarea
@@ -1342,7 +1342,7 @@ function PostModalContent({
                       onChange={(event) => setTikTokTitle(event.target.value)}
                       placeholder={`Texto específico para o TikTok (em branco, usa o texto da aba "Todos")...`}
                       rows={9}
-                      className="w-full flex-1 resize-none bg-transparent p-3.5 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-600"
+                      className="w-full flex-1 resize-none bg-transparent p-3.5 text-sm leading-6 text-foreground outline-none placeholder:text-muted"
                     />
                   ) : (
                     <textarea
@@ -1362,12 +1362,12 @@ function PostModalContent({
                         platforms.find((p) => p.id === activeCaptionTab)?.label
                       } (em branco, usa o texto da aba "Todos")...`}
                       rows={9}
-                      className="w-full flex-1 resize-none bg-transparent p-3.5 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-600"
+                      className="w-full flex-1 resize-none bg-transparent p-3.5 text-sm leading-6 text-foreground outline-none placeholder:text-muted"
                     />
                   )}
 
                   {/* Bottom Toolbar inside Text Editor (like mLabs) */}
-                  <div className="flex items-center justify-between border-t border-white/[0.07] bg-[#141926] px-3 py-2 text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between border-t border-line bg-raised px-3 py-2 text-[11px] text-muted">
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
@@ -1387,7 +1387,7 @@ function PostModalContent({
                           }
                         }}
                         title="Inserir Hashtag"
-                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-slate-300 transition hover:bg-white/10"
+                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-foreground transition hover:bg-raised"
                       >
                         <Hash size={13} />
                         <span>{hashtagCount} hashtags</span>
@@ -1400,8 +1400,8 @@ function PostModalContent({
                           className={
                             (currentTabText || caption).length >
                             INSTAGRAM_CAPTION_LIMIT
-                              ? 'font-semibold text-rose-300'
-                              : 'text-slate-400'
+                              ? 'font-semibold text-negative'
+                              : 'text-muted'
                           }
                         >
                           IG: {(currentTabText || caption).length}/
@@ -1417,10 +1417,10 @@ function PostModalContent({
               </div>
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="text-xs font-semibold text-foreground">
                     Mídias
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-muted">
                     {imageCount} {imageCount === 1 ? 'imagem' : 'imagens'} e{' '}
                     {videoCount} {videoCount === 1 ? 'vídeo' : 'vídeos'}
                   </span>
@@ -1447,22 +1447,22 @@ function PostModalContent({
                       }
                     }}
                     disabled={isUploading || lockedPost || isBusy}
-                    className="flex min-h-[116px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-[#0c1018] p-4 text-center transition hover:border-indigo-400/50 hover:bg-indigo-400/[0.03] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex min-h-[116px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-background p-4 text-center transition hover:border-brand-400/50 hover:bg-brand-400/[0.03] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isUploading ? (
                       <LoaderCircle
                         size={22}
-                        className="animate-spin text-indigo-300"
+                        className="animate-spin text-brand-300"
                       />
                     ) : (
-                      <ImagePlus size={22} className="text-slate-400" />
+                      <ImagePlus size={22} className="text-muted" />
                     )}
-                    <span className="text-xs font-medium text-slate-300">
+                    <span className="text-xs font-medium text-foreground">
                       {isUploading
                         ? 'Enviando arquivos...'
                         : 'Clique para enviar ou clique e arraste'}
                     </span>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-muted">
                       Envie imagens (JPG, PNG, WEBP) ou vídeos (MP4, MOV) · até
                       95 MB
                     </span>
@@ -1476,7 +1476,7 @@ function PostModalContent({
                         void handleFileChange(event.dataTransfer.files);
                       }
                     }}
-                    className="grid grid-cols-3 gap-2.5 rounded-xl border border-white/[0.08] bg-[#0c1018] p-3"
+                    className="grid grid-cols-3 gap-2.5 rounded-xl border border-line bg-background p-3"
                   >
                     {mediaUrls.map((url, index) => {
                       const isVideo = isVideoMediaUrl(url);
@@ -1484,10 +1484,10 @@ function PostModalContent({
                         <div
                           key={`${url}-${index}`}
                           onClick={() => setPreviewMediaIndex(index)}
-                          className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-[#0b0e14] ${
+                          className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-background ${
                             previewMediaIndex === index
-                              ? 'border-indigo-400 ring-2 ring-indigo-400/20'
-                              : 'border-white/10'
+                              ? 'border-brand-400 ring-2 ring-brand-400/20'
+                              : 'border-line'
                           }`}
                         >
                           {isVideo ? (
@@ -1541,7 +1541,7 @@ function PostModalContent({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isUploading}
-                        className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-white/15 bg-white/[0.02] text-xs font-medium text-indigo-300 transition hover:border-indigo-400/50 hover:bg-indigo-400/[0.05]"
+                        className="flex aspect-square flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line bg-raised text-xs font-medium text-brand-300 transition hover:border-brand-400/50 hover:bg-brand-400/[0.05]"
                       >
                         {isUploading ? (
                           <LoaderCircle size={18} className="animate-spin" />
@@ -1559,26 +1559,26 @@ function PostModalContent({
             <section id="studio-preview" className={`studio-preview ${mobilePreview ? '' : 'hidden lg:block'}`}>
               <div className="flex flex-1 flex-col">
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="text-xs font-semibold text-foreground">
                     Prévia
                   </span>
-                  <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#141926] px-1.5 py-1">
+                  <div className="flex items-center gap-1 rounded-lg border border-line bg-raised px-1.5 py-1">
                     <button
                       type="button"
                       onClick={() => cyclePreviewPlatform(-1)}
                       aria-label="Canal anterior"
-                      className="rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                      className="rounded p-0.5 text-muted hover:bg-raised hover:text-heading"
                     >
                       <ChevronLeft size={14} />
                     </button>
-                    <span className="min-w-[90px] text-center text-[11px] font-medium text-slate-200">
+                    <span className="min-w-[90px] text-center text-[11px] font-medium text-foreground">
                       {previewPlatformDetails.label}
                     </span>
                     <button
                       type="button"
                       onClick={() => cyclePreviewPlatform(1)}
                       aria-label="Próximo canal"
-                      className="rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                      className="rounded p-0.5 text-muted hover:bg-raised hover:text-heading"
                     >
                       <ChevronRight size={14} />
                     </button>
@@ -1586,7 +1586,7 @@ function PostModalContent({
                 </div>
 
                 {/* Social Feed Card Simulation */}
-                <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-2xl border border-slate-200/15 bg-white text-slate-900 shadow-lg">
+            <div className="social-preview mx-auto w-full max-w-[360px] overflow-hidden rounded-2xl border border-slate-200/15 bg-white text-slate-900 shadow-lg">
                   {/* Card Header */}
                   <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -1599,7 +1599,7 @@ function PostModalContent({
                         <p className="truncate text-xs font-bold text-slate-900">
                           {previewAccountName}
                         </p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[10px] text-muted">
                           {previewDateTime.date} às {previewDateTime.time}
                         </p>
                       </div>
@@ -1675,8 +1675,8 @@ function PostModalContent({
                       )}
                     </div>
                   ) : (
-                    <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 bg-slate-100 px-6 text-center text-xs text-slate-500">
-                      <ImagePlus size={24} className="text-slate-400" />
+                    <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 bg-slate-100 px-6 text-center text-xs text-muted">
+                      <ImagePlus size={24} className="text-muted" />
                       <span>
                         Aguardando conteúdo. Informe os canais e as mídias
                         desejadas para visualização.
@@ -1712,17 +1712,17 @@ function PostModalContent({
               </div>
             </section>
             <section className="studio-schedule">
-              <h3>Quando publicar?</h3>
+            <h3><CalendarIcon size={16} aria-hidden="true"/> Quando publicar?</h3>
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="text-xs font-semibold text-foreground">
                     Data, horário e fuso
                   </span>
                   <select
                     value={timeZone}
                     onChange={(event) => setTimeZone(event.target.value)}
                     aria-label="Fuso horário"
-                    className="rounded-lg border border-white/10 bg-[#0c1018] px-2 py-1 text-[11px] text-slate-300 outline-none focus:border-indigo-400/50"
+                    className="rounded-lg border border-line bg-background px-2 py-1 text-[11px] text-foreground outline-none focus:border-brand-400/50"
                   >
                     {timeZoneOptions.map((zone) => (
                       <option key={zone} value={zone}>
@@ -1735,7 +1735,7 @@ function PostModalContent({
                 {/* Unified Schedule Box (mLabs style with channel icons + Date + Time) */}
                 <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.03] p-3.5">
                   <div className="mb-2.5 flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-amber-200/90">
+                    <span className="text-[11px] font-medium text-warning/90">
                       {useCustomSchedulePerNetwork
                         ? 'Horário base padrão'
                         : 'Mesma data e horário para todas as redes'}
@@ -1757,7 +1757,7 @@ function PostModalContent({
                           );
                         })
                       ) : (
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-muted">
                           Nenhum canal selecionado
                         </span>
                       )}
@@ -1766,7 +1766,7 @@ function PostModalContent({
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className="space-y-1">
-                      <span className="flex items-center gap-1 text-[11px] text-slate-400">
+                      <span className="flex items-center gap-1 text-[11px] text-muted">
                         <CalendarIcon size={12} /> Data
                       </span>
                       <input
@@ -1785,11 +1785,11 @@ function PostModalContent({
                             );
                           }
                         }}
-                        className="w-full rounded-lg border border-white/10 bg-[#0c1018] px-3 py-2 text-xs font-medium text-slate-100 outline-none focus:border-indigo-400/50"
+                        className="w-full rounded-lg border border-line bg-background px-3 py-2 text-xs font-medium text-foreground outline-none focus:border-brand-400/50"
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="flex items-center gap-1 text-[11px] text-slate-400">
+                      <span className="flex items-center gap-1 text-[11px] text-muted">
                         <Clock3 size={12} /> Horário
                       </span>
                       <input
@@ -1807,7 +1807,7 @@ function PostModalContent({
                             );
                           }
                         }}
-                        className="w-full rounded-lg border border-white/10 bg-[#0c1018] px-3 py-2 text-xs font-medium text-slate-100 outline-none focus:border-indigo-400/50"
+                        className="w-full rounded-lg border border-line bg-background px-3 py-2 text-xs font-medium text-foreground outline-none focus:border-brand-400/50"
                       />
                     </label>
                   </div>
@@ -1833,7 +1833,7 @@ function PostModalContent({
                           return next;
                         });
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 underline-offset-4 hover:text-indigo-200 hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-300 underline-offset-4 hover:text-brand-200 hover:underline"
                     >
                       <Plus size={14} />
                       {useCustomSchedulePerNetwork
@@ -1842,7 +1842,7 @@ function PostModalContent({
                     </button>
 
                     {useCustomSchedulePerNetwork && (
-                      <div className="mt-2.5 space-y-2 rounded-xl border border-white/[0.08] bg-[#0c1018] p-3">
+                      <div className="mt-2.5 space-y-2 rounded-xl border border-line bg-background p-3">
                         {selectedPlatforms.map((platform) => {
                           const meta = platforms.find(
                             (p) => p.id === platform,
@@ -1864,7 +1864,7 @@ function PostModalContent({
                               key={platform}
                               className="flex items-center justify-between gap-2 text-xs"
                             >
-                              <span className="flex items-center gap-1.5 font-medium text-slate-300">
+                              <span className="flex items-center gap-1.5 font-medium text-foreground">
                                 <span
                                   className={`flex h-5 w-5 items-center justify-center rounded-full ${meta.badgeClass}`}
                                 >
@@ -1891,7 +1891,7 @@ function PostModalContent({
                                     scheduledFor: iso ?? undefined,
                                   });
                                 }}
-                                className="rounded-lg border border-white/10 bg-[#141926] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-indigo-400/50"
+                                className="rounded-lg border border-line bg-raised px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-brand-400/50"
                               />
                             </div>
                           );
@@ -1910,8 +1910,8 @@ function PostModalContent({
                     showAdvancedSettings ||
                     hasTikTokSelected ||
                     selectedPlatforms.includes('youtube')
-                      ? 'border-amber-400/40 bg-amber-400/10 text-amber-200'
-                      : 'border-white/10 bg-[#141926] text-slate-300 hover:border-white/20'
+                      ? 'border-amber-400/40 bg-amber-400/10 text-warning'
+                      : 'border-line bg-raised text-foreground hover:border-line'
                   }`}
                 >
                   <span className="flex items-center gap-2">
@@ -1930,11 +1930,11 @@ function PostModalContent({
                     {hasTikTokSelected && (
                       <section className="space-y-3 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.03] p-3.5">
                         <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-semibold text-cyan-100">
+                          <h3 className="text-xs font-semibold text-accent">
                             Opções obrigatórias do TikTok
                           </h3>
                           {tiktokCreatorInfo && (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-muted">
                               @{tiktokCreatorInfo.creatorNickname} · máx.{' '}
                               {tiktokCreatorInfo.maxVideoPostDurationSeconds}s
                             </span>
@@ -1942,18 +1942,18 @@ function PostModalContent({
                         </div>
 
                         {!tiktokCreatorInfo && !tiktokCreatorInfoError && (
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-muted">
                             Consultando permissões da conta TikTok...
                           </p>
                         )}
                         {tiktokCreatorInfoError && (
-                          <p role="alert" className="text-xs text-rose-200">
+                          <p role="alert" className="text-xs text-negative">
                             {tiktokCreatorInfoError}
                           </p>
                         )}
 
                         {!tiktokPublicPostingAllowed && tiktokCreatorInfo && (
-                          <p className="rounded-lg border border-amber-300/15 bg-amber-300/[0.05] p-2 text-[11px] leading-4 text-amber-100/90">
+                          <p className="rounded-lg border border-amber-300/15 bg-amber-300/[0.05] p-2 text-[11px] leading-4 text-warning/90">
                             Modo Sandbox / Não auditado: o TikTok exige
                             visibilidade &ldquo;Somente você (Privado)&rdquo;.
                           </p>
@@ -1962,10 +1962,10 @@ function PostModalContent({
                         <div>
                           <label
                             htmlFor="tiktok-privacy"
-                            className="mb-1 block text-[11px] font-medium text-slate-300"
+                            className="mb-1 block text-[11px] font-medium text-foreground"
                           >
                             Quem pode assistir?{' '}
-                            <span className="text-rose-300">*</span>
+                            <span className="text-negative">*</span>
                           </label>
                           <select
                             id="tiktok-privacy"
@@ -1976,7 +1976,7 @@ function PostModalContent({
                               )
                             }
                             disabled={!tiktokCreatorInfo}
-                            className="h-9 w-full rounded-lg border border-white/10 bg-[#171c28] px-2.5 text-xs text-slate-200 outline-none focus:border-cyan-300/40 disabled:opacity-50"
+                            className="h-9 w-full rounded-lg border border-line bg-raised px-2.5 text-xs text-foreground outline-none focus:border-cyan-300/40 disabled:opacity-50"
                           >
                             <option value="">Escolha uma opção...</option>
                             {tiktokCreatorInfo?.privacyLevelOptions
@@ -2033,7 +2033,7 @@ function PostModalContent({
                             <label
                               key={item.id}
                               htmlFor={item.id}
-                              className="flex items-center gap-1.5 text-xs text-slate-300"
+                              className="flex items-center gap-1.5 text-xs text-foreground"
                             >
                               <input
                                 id={item.id}
@@ -2050,10 +2050,10 @@ function PostModalContent({
                           ))}
                         </div>
 
-                        <div className="space-y-1.5 border-t border-white/[0.07] pt-2">
+                        <div className="space-y-1.5 border-t border-line pt-2">
                           <label
                             htmlFor="tiktok-commercial-content"
-                            className="flex items-start gap-2 text-[11px] text-slate-300"
+                            className="flex items-start gap-2 text-[11px] text-foreground"
                           >
                             <input
                               id="tiktok-commercial-content"
@@ -2073,7 +2073,7 @@ function PostModalContent({
                           </label>
                           {tiktokCommercialContent && (
                             <div className="ml-5 space-y-1.5">
-                              <label className="flex items-center gap-2 text-[11px] text-slate-300">
+                              <label className="flex items-center gap-2 text-[11px] text-foreground">
                                 <input
                                   type="checkbox"
                                   checked={tiktokBrandOrganic}
@@ -2084,7 +2084,7 @@ function PostModalContent({
                                 />
                                 Minha própria marca
                               </label>
-                              <label className="flex items-center gap-2 text-[11px] text-slate-300">
+                              <label className="flex items-center gap-2 text-[11px] text-foreground">
                                 <input
                                   type="checkbox"
                                   disabled={tiktokPrivacyLevel === 'SELF_ONLY'}
@@ -2097,7 +2097,7 @@ function PostModalContent({
                                 Marca de terceiros (patrocinado)
                               </label>
                               {tiktokDisclosureMissing && (
-                                <p className="text-[11px] text-amber-200">
+                                <p className="text-[11px] text-warning">
                                   Marque ao menos uma opção de marca acima.
                                 </p>
                               )}
@@ -2107,7 +2107,7 @@ function PostModalContent({
 
                         <label
                           htmlFor="tiktok-consent"
-                          className="flex items-start gap-2 border-t border-white/[0.07] pt-2 text-[11px] leading-4 text-slate-300"
+                          className="flex items-start gap-2 border-t border-line pt-2 text-[11px] leading-4 text-foreground"
                         >
                           <input
                             id="tiktok-consent"
@@ -2138,10 +2138,10 @@ function PostModalContent({
                     {selectedPlatforms.includes('youtube') && (
                       <section className="space-y-2.5 rounded-xl border border-red-400/20 bg-red-400/[0.03] p-3.5">
                         <div className="flex items-center justify-between">
-                          <h3 className="text-xs font-semibold text-red-200">
+                          <h3 className="text-xs font-semibold text-negative">
                             Configurações do YouTube
                           </h3>
-                          <label className="flex items-center gap-1.5 text-[11px] text-slate-300">
+                          <label className="flex items-center gap-1.5 text-[11px] text-foreground">
                             <input
                               type="checkbox"
                               checked={Boolean(
@@ -2194,7 +2194,7 @@ function PostModalContent({
                                   youtube: { ...yt, title: e.target.value },
                                 });
                               }}
-                              className="w-full rounded-lg border border-white/10 bg-[#141926] px-2.5 py-1.5 text-xs text-slate-100"
+                              className="w-full rounded-lg border border-line bg-raised px-2.5 py-1.5 text-xs text-foreground"
                             />
                             <select
                               value={
@@ -2216,13 +2216,13 @@ function PostModalContent({
                                   },
                                 });
                               }}
-                              className="w-full rounded-lg border border-white/10 bg-[#141926] px-2.5 py-1.5 text-xs text-slate-100"
+                              className="w-full rounded-lg border border-line bg-raised px-2.5 py-1.5 text-xs text-foreground"
                             >
                               <option value="private">Privado</option>
                               <option value="unlisted">Não listado</option>
                               <option value="public">Público</option>
                             </select>
-                            <label className="flex items-center gap-2 text-[11px] text-slate-300">
+                            <label className="flex items-center gap-2 text-[11px] text-foreground">
                               <input
                                 type="checkbox"
                                 checked={
@@ -2246,7 +2246,7 @@ function PostModalContent({
                             </label>
                           </div>
                         ) : (
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[11px] text-muted">
                             A 1ª linha do texto vira o título do vídeo e a
                             visibilidade padrão é Privado.
                           </p>
@@ -2265,15 +2265,15 @@ function PostModalContent({
         {errorMessage && (
           <div
             role="alert"
-            className="mx-5 mb-2 flex shrink-0 items-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200 sm:mx-7"
+            className="mx-5 mb-2 flex shrink-0 items-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-2.5 text-xs text-negative sm:mx-7"
           >
-            <AlertCircle size={16} className="shrink-0 text-rose-300" />
+            <AlertCircle size={16} className="shrink-0 text-negative" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {/* Bottom Sticky Action Bar (mLabs style) */}
-        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#141926] px-5 py-3.5 sm:px-7">
+        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line bg-raised px-5 py-3.5 sm:px-7">
           <div className="flex flex-wrap items-center gap-2">
             {selectedPost ? (
               <>
@@ -2282,7 +2282,7 @@ function PostModalContent({
                     type="button"
                     onClick={() => void handleRetry()}
                     disabled={isBusy || isUploading}
-                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-indigo-400/30 bg-indigo-500/10 px-3 text-xs font-medium text-indigo-200 transition hover:bg-indigo-500/20 disabled:opacity-50"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-brand-400/30 bg-brand-500/10 px-3 text-xs font-medium text-brand-200 transition hover:bg-brand-500/20 disabled:opacity-50"
                   >
                     {pendingAction === 'retry' ? (
                       <LoaderCircle size={14} className="animate-spin" />
@@ -2297,7 +2297,7 @@ function PostModalContent({
                     type="button"
                     onClick={() => void handleDelete()}
                     disabled={isBusy || isUploading}
-                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-rose-400/20 px-3 text-xs font-medium text-rose-300 transition hover:bg-rose-500/10 disabled:opacity-50"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-rose-400/20 px-3 text-xs font-medium text-negative transition hover:bg-rose-500/10 disabled:opacity-50"
                   >
                     {pendingAction === 'delete' ? (
                       <LoaderCircle size={14} className="animate-spin" />
@@ -2311,7 +2311,7 @@ function PostModalContent({
                   type="button"
                   onClick={() => void handleDuplicate()}
                   disabled={isBusy || isUploading}
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-medium text-slate-300 transition hover:bg-white/[0.05] disabled:opacity-50"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-foreground transition hover:bg-raised disabled:opacity-50"
                 >
                   {pendingAction === 'duplicate' ? (
                     <LoaderCircle size={14} className="animate-spin" />
@@ -2322,7 +2322,7 @@ function PostModalContent({
                 </button>
               </>
             ) : null}
-            {!lockedPost && <span className="text-xs text-slate-400">{profileCount} {profileCount === 1 ? 'perfil' : 'perfis'} · {useCustomSchedulePerNetwork ? 'Horários por rede' : `${scheduledDate.split('-').reverse().join('/')} às ${time}`} · {timeZone}</span>}
+            {!lockedPost && <span className="text-xs text-muted">{profileCount} {profileCount === 1 ? 'perfil' : 'perfis'} · {useCustomSchedulePerNetwork ? 'Horários por rede' : `${scheduledDate.split('-').reverse().join('/')} às ${time}`} · {timeZone}</span>}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -2332,7 +2332,7 @@ function PostModalContent({
                   type="button"
                   onClick={() => void executeSave(true, false, Date.now())}
                   disabled={isBusy || isUploading}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.03] px-4 text-xs font-medium text-slate-200 transition hover:bg-white/[0.07] disabled:opacity-50"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 text-xs font-medium text-foreground transition hover:bg-raised disabled:opacity-50"
                 >
                   {pendingAction === 'draft' ? (
                     <LoaderCircle size={15} className="animate-spin" />
@@ -2351,7 +2351,7 @@ function PostModalContent({
                       setConfirmScheduleModal({ publishNow: true });
                     }
                   }}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-indigo-400/35 bg-indigo-500/10 px-4 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/20 disabled:opacity-50"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-brand-400/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-200 transition hover:bg-brand-500/20 disabled:opacity-50"
                 >
                   <Send size={14} />
                   Publicar agora
@@ -2366,7 +2366,7 @@ function PostModalContent({
                       setConfirmScheduleModal({ publishNow: false });
                     }
                   }}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-xs font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-500 disabled:opacity-50"
+                  className="button-primary px-5 text-xs disabled:opacity-50"
                 >
                   {pendingAction === 'schedule' ? (
                     <LoaderCircle size={15} className="animate-spin" />
@@ -2387,16 +2387,16 @@ function PostModalContent({
         {/* mLabs-style Confirmation Modal before Scheduling / Publishing (matches Image 3) */}
         {confirmScheduleModal && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#171c28] p-6 text-center shadow-2xl">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-slate-400/40 text-slate-300">
+            <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-6 text-center shadow-2xl">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-slate-400/40 text-foreground">
                 <Info size={32} />
               </div>
-              <h3 className="text-base font-semibold text-white">
+              <h3 className="text-base font-semibold text-heading">
                 {confirmScheduleModal.publishNow
                   ? 'Tem certeza que deseja publicar agora?'
                   : 'Tem certeza que deseja agendar esta publicação?'}
               </h3>
-              <p className="mt-1.5 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs text-muted">
                 {confirmScheduleModal.publishNow
                   ? 'O envio será iniciado imediatamente para todos os canais selecionados.'
                   : useCustomSchedulePerNetwork
@@ -2413,7 +2413,7 @@ function PostModalContent({
                 <button
                   type="button"
                   onClick={() => setConfirmScheduleModal(null)}
-                  className="min-w-[90px] rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.08]"
+                  className="min-w-[90px] rounded-lg border border-line bg-raised px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-raised"
                 >
                   Não
                 </button>
@@ -2426,7 +2426,7 @@ function PostModalContent({
                       Date.now(),
                     )
                   }
-                  className="min-w-[90px] rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
+                  className="min-w-[90px] rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
                 >
                   Sim
                 </button>
@@ -2438,14 +2438,14 @@ function PostModalContent({
         {/* Guard Modal when clicking X with unsaved changes */}
         {confirmDiscardModal && (
           <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#171c28] p-6 text-center shadow-2xl">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/10 text-amber-300">
+            <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-6 text-center shadow-2xl">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/10 text-warning">
                 <AlertCircle size={28} />
               </div>
-              <h3 className="text-base font-semibold text-white">
+              <h3 className="text-base font-semibold text-heading">
                 Sair sem salvar?
               </h3>
-              <p className="mt-1.5 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs text-muted">
                 Você preencheu informações neste post. Se fechar agora sem
                 salvar como rascunho ou agendar, as alterações serão perdidas.
               </p>
@@ -2453,7 +2453,7 @@ function PostModalContent({
                 <button
                   type="button"
                   onClick={() => setConfirmDiscardModal(false)}
-                  className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400"
+                  className="rounded-lg bg-brand-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-600"
                 >
                   Continuar editando
                 </button>
@@ -2463,7 +2463,7 @@ function PostModalContent({
                     setConfirmDiscardModal(false);
                     void executeSave(true, false, Date.now());
                   }}
-                  className="rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08]"
+                  className="rounded-lg border border-line bg-raised px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-raised"
                 >
                   Salvar rascunho e sair
                 </button>
@@ -2473,7 +2473,7 @@ function PostModalContent({
                     setConfirmDiscardModal(false);
                     closeModal();
                   }}
-                  className="rounded-lg border border-rose-400/25 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
+                  className="rounded-lg border border-rose-400/25 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-negative transition hover:bg-rose-500/20"
                 >
                   Descartar alterações
                 </button>

@@ -39,7 +39,7 @@ async function ScheduledContent({searchParams}: PageProps<'/calendar'>) {
         <div className="flex items-center gap-3">
           <div>
             <h1 className="text-xl font-semibold">Calendário</h1>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-muted">
               {workspace.workspaceName} · {workspaceRoleLabels[workspace.role]}
             </p>
           </div>
@@ -57,11 +57,11 @@ async function ScheduledContent({searchParams}: PageProps<'/calendar'>) {
 
 export default function Home(props: PageProps<'/calendar'>) {
   return (
-    <main className="min-h-screen px-4 py-6 text-slate-200 selection:bg-indigo-500/30 sm:px-7 sm:py-9">
-      <div className="mx-auto max-w-[1440px]">
+    <main className="page-shell min-h-screen">
+      <div>
         <Suspense
           fallback={
-            <div className="flex min-h-[65vh] items-center justify-center text-sm text-slate-500">
+            <div className="flex min-h-[65vh] items-center justify-center text-sm text-muted">
               Carregando seu calendário...
             </div>
           }

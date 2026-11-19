@@ -150,26 +150,26 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
   };
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#11151f] p-6 shadow-2xl shadow-black/30 sm:p-8">
+    <div className="auth-panel w-full rounded-2xl p-6 sm:p-8">
       <div className="mb-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-300">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
           {mode === 'login' ? 'Bem-vindo de volta' : 'Comece a organizar'}
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-heading">
           {mode === 'login' ? 'Entre no Arcsync' : 'Crie sua conta'}
         </h1>
-        <p className="mt-2 text-sm leading-6 text-slate-400">
+        <p className="mt-2 text-sm leading-6 text-muted">
           Planeje seus conteúdos para Instagram, TikTok e YouTube em um só lugar.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-slate-300">E-mail</span>
+          <span className="text-xs font-medium text-foreground">E-mail</span>
           <span className="relative block">
             <Mail
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
               type="email"
@@ -180,17 +180,17 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="voce@empresa.com"
-              className="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0c1018] pl-10 pr-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
+              className="h-11 w-full rounded-xl border border-line bg-background pl-10 pr-3 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-brand-400/50 focus:ring-2 focus:ring-brand-400/10"
             />
           </span>
         </label>
 
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-slate-300">Senha</span>
+          <span className="text-xs font-medium text-foreground">Senha</span>
           <span className="relative block">
             <LockKeyhole
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
               type="password"
@@ -204,23 +204,23 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
               placeholder={
                 mode === 'register' ? 'Mínimo de 12 caracteres' : 'Sua senha'
               }
-              className="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0c1018] pl-10 pr-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
+              className="h-11 w-full rounded-xl border border-line bg-background pl-10 pr-3 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-brand-400/50 focus:ring-2 focus:ring-brand-400/10"
             />
           </span>
         </label>
 
         {mode === 'register' && (
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/[0.07] bg-[#0c1018]/70 p-3 text-xs leading-5 text-slate-300">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-background/70 p-3 text-xs leading-5 text-foreground">
             <input
               type="checkbox"
               name="analyticsConsent"
               checked={analyticsConsent}
               onChange={(event) => setAnalyticsConsent(event.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-[#0c1018] text-indigo-500 focus:ring-2 focus:ring-indigo-400/30"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-line bg-background text-brand-500 focus:ring-2 focus:ring-brand-400/30"
             />
             <span>
               Concordo com o uso de cookies e analytics (Google Analytics) para medir o uso e melhorar o Arcsync, conforme a{' '}
-              <Link href="/privacy" className="text-indigo-300 underline hover:text-indigo-200">
+              <Link href="/privacy" className="text-brand-300 underline hover:text-brand-200">
                 Política de Privacidade
               </Link>
               . (Opcional)
@@ -231,7 +231,7 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
         {errorMessage && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-rose-200"
+            className="flex items-start gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-negative"
           >
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             {errorMessage}
@@ -241,7 +241,7 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 text-sm font-semibold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="button-primary w-full disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <LoaderCircle size={17} className="animate-spin" />
@@ -254,7 +254,7 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
         </button>
       </form>
 
-      <p className="mt-6 text-center text-xs text-slate-500">
+      <p className="mt-6 text-center text-xs text-muted">
         {mode === 'login' ? 'Ainda não tem uma conta?' : 'Já tem uma conta?'}{' '}
         <button
           type="button"
@@ -267,7 +267,7 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
             setVerificationMessage('');
             setAnalyticsConsent(false);
           }}
-          className="font-medium text-indigo-300 transition hover:text-indigo-200"
+          className="font-medium text-brand-300 transition hover:text-brand-200"
         >
           {mode === 'login' ? 'Criar conta' : 'Entrar'}
         </button>
@@ -275,7 +275,7 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
       {verificationPending && (
         <div className="mt-4 space-y-3">
           {verificationMessage && (
-            <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] p-3 text-xs leading-5 text-emerald-100">
+            <p role="status" className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] p-3 text-xs leading-5 text-positive">
               {verificationMessage}
             </p>
           )}
@@ -283,7 +283,7 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
             type="button"
             onClick={resendVerification}
             disabled={isResendingVerification}
-            className="w-full text-center text-xs font-medium text-indigo-300 transition hover:text-indigo-200 disabled:opacity-50"
+            className="w-full text-center text-xs font-medium text-brand-300 transition hover:text-brand-200 disabled:opacity-50"
           >
             {isResendingVerification ? 'Enviando...' : 'Reenviar e-mail de confirmação'}
           </button>
@@ -292,12 +292,12 @@ export default function AuthForm({ redirectTo = '/' }: { redirectTo?: string }) 
       {mode === 'login' && (
         <Link
           href="/forgot-password"
-          className="mt-4 block text-center text-xs font-medium text-indigo-300 transition hover:text-indigo-200"
+          className="mt-4 block text-center text-xs font-medium text-brand-300 transition hover:text-brand-200"
         >
           Esqueceu sua senha?
         </Link>
       )}
-      <p className="mt-4 text-center text-[11px] leading-5 text-slate-600">
+      <p className="mt-4 text-center text-[11px] leading-5 text-muted">
         As senhas são armazenadas com hash scrypt.
       </p>
     </div>

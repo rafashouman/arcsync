@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" fill="none">
+  <defs>
+    <radialGradient id="wash"><stop stop-color="#3459ff" stop-opacity=".25"/><stop offset="1" stop-color="#3459ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="line"><stop stop-color="#3459ff" stop-opacity="0"/><stop offset=".6" stop-color="#3459ff" stop-opacity=".5"/><stop offset="1" stop-color="#36d6e7" stop-opacity=".15"/></linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" stroke="#7c9bb8" stroke-opacity=".08"/></pattern>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h1280v520H0z"/>
+  <ellipse cx="960" cy="240" rx="560" ry="440" fill="url(#wash)"/>
+  <g stroke="url(#line)" transform="rotate(-24 980 240)">
+    <ellipse cx="980" cy="240" rx="590" ry="140"/><ellipse cx="980" cy="240" rx="535" ry="190"/><ellipse cx="980" cy="240" rx="480" ry="240"/><ellipse cx="980" cy="240" rx="425" ry="290"/><ellipse cx="980" cy="240" rx="370" ry="340"/>
+  </g>
+  <g stroke="#36d6e7" stroke-opacity=".22"><path d="M120 60h12m-6-6v12M1160 420h12m-6-6v12M670 80h8m-4-4v8"/></g>
+</svg>

@@ -43,7 +43,7 @@ export default function PublicationDetails({ label, posts, onEdit }: { label: st
         <div className="flex flex-wrap items-center justify-between gap-2"><time>{post.scheduledFor && formatZonedTime(post.scheduledFor, isValidTimeZone(post.timeZone) ? post.timeZone : 'UTC')}</time><SocialBadges post={post}/></div>
         <p className="mt-2 whitespace-pre-wrap break-words text-sm">{post.caption || 'Sem legenda'}</p>
         <p className="dashboard-muted mt-2 text-xs">{post.approvalStatus === 'pending' ? 'Aguardando aprovação' : post.approvalStatus === 'rejected' ? 'Ajustes solicitados' : statuses[post.status]} · {post.timeZone || 'UTC'}</p>
-        {post.errorLog && <p className="mt-2 text-xs text-rose-300">{post.publishMayHaveSucceeded ? 'Resultado incerto: ' : ''}{post.errorLog}</p>}
+        {post.errorLog && <p className="mt-2 text-xs text-negative">{post.publishMayHaveSucceeded ? 'Resultado incerto: ' : ''}{post.errorLog}</p>}
         {onEdit && <button type="button" className="dashboard-link mt-3 text-sm" onClick={() => { panel.current?.hidePopover(); onEdit(post); }}>Abrir publicação →</button>}
       </article>)}
     </div>

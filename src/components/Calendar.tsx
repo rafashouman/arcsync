@@ -261,40 +261,40 @@ export default function SchedulingCalendar({
   return (
     <section id="calendar" className="space-y-6">
       <div className="hidden gap-3 md:grid md:grid-cols-4">
-        <div className="flex items-center gap-4 rounded-2xl border border-indigo-400/15 bg-gradient-to-br from-indigo-400/[0.09] to-transparent p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-400/10 text-indigo-300">
+        <div className="flex items-center gap-4 rounded-2xl border border-brand-400/15 bg-gradient-to-br from-brand-400/[0.09] to-transparent p-4">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300">
             <Clock3 size={20} />
           </span>
           <div>
-            <p className="text-sm text-slate-400">Agendados</p>
-            <p className="mt-0.5 text-2xl font-semibold text-white">{scheduledCount}</p>
+            <p className="text-sm text-muted">Agendados</p>
+            <p className="mt-0.5 text-2xl font-semibold text-heading">{scheduledCount}</p>
           </div>
         </div>
         <div className="flex items-center gap-4 rounded-2xl border border-emerald-400/15 bg-gradient-to-br from-emerald-400/[0.07] to-transparent p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-400/10 text-positive">
             <CheckCircle2 size={20} />
           </span>
           <div>
-            <p className="text-sm text-slate-400">Publicados</p>
-            <p className="mt-0.5 text-2xl font-semibold text-white">{publishedCount}</p>
+            <p className="text-sm text-muted">Publicados</p>
+            <p className="mt-0.5 text-2xl font-semibold text-heading">{publishedCount}</p>
           </div>
         </div>
         <div className="flex items-center gap-4 rounded-2xl border border-rose-400/15 bg-gradient-to-br from-rose-400/[0.07] to-transparent p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-400/10 text-rose-300">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-400/10 text-negative">
             <AlertCircle size={20} />
           </span>
           <div>
-            <p className="text-sm text-slate-400">Precisam de atenção</p>
-            <p className="mt-0.5 text-2xl font-semibold text-white">{failedCount}</p>
+            <p className="text-sm text-muted">Precisam de atenção</p>
+            <p className="mt-0.5 text-2xl font-semibold text-heading">{failedCount}</p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-slate-400/[0.07] to-transparent p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-400/10 text-slate-300">
+        <div className="flex items-center gap-4 rounded-2xl border border-line bg-gradient-to-br from-slate-400/[0.07] to-transparent p-4">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-400/10 text-foreground">
             <FileText size={20} />
           </span>
           <div>
-            <p className="text-sm text-slate-400">Rascunhos</p>
-            <p className="mt-0.5 text-2xl font-semibold text-white">{draftCount}</p>
+            <p className="text-sm text-muted">Rascunhos</p>
+            <p className="mt-0.5 text-2xl font-semibold text-heading">{draftCount}</p>
           </div>
         </div>
       </div>
@@ -308,17 +308,17 @@ export default function SchedulingCalendar({
         />
       </section>
       <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="min-w-0 rounded-2xl border border-white/[0.07] bg-[#11151f] p-4 shadow-xl shadow-black/10 sm:p-6">
+        <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-xl shadow-black/10 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-400/10 text-indigo-300">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300">
                 <CalendarDays size={19} />
               </span>
               <div>
-                <h2 className="text-lg font-semibold capitalize text-white">
-                  {allDates ? 'Agenda' : monthNames[month]} <span className="font-normal text-slate-500">{!allDates && year}</span>
+                <h2 className="text-lg font-semibold capitalize text-heading">
+                  {allDates ? 'Agenda' : monthNames[month]} <span className="font-normal text-muted">{!allDates && year}</span>
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted">
                   {allDates ? `${visiblePosts.length} publicações · todas as datas` : `${monthPosts.length} publicações neste mês`}
                 </p>
               </div>
@@ -329,7 +329,7 @@ export default function SchedulingCalendar({
                 <Search
                   size={14}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
                 />
                 <input
                   type="search"
@@ -337,7 +337,7 @@ export default function SchedulingCalendar({
                   placeholder="Buscar posts..."
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  className="h-9 w-full rounded-lg border border-white/10 bg-[#171c28] pl-9 pr-3 text-xs text-slate-300 outline-none transition placeholder:text-slate-600 focus:border-indigo-400/50 sm:w-44"
+                  className="h-9 w-full rounded-lg border border-line bg-raised pl-9 pr-3 text-xs text-foreground outline-none transition placeholder:text-muted focus:border-brand-400/50 sm:w-44"
                 />
               </label>
               <select
@@ -346,7 +346,7 @@ export default function SchedulingCalendar({
                 onChange={(event) =>
                   setPlatformFilter(event.target.value as SocialPlatform | 'all')
                 }
-                className="h-9 rounded-lg border border-white/10 bg-[#171c28] px-3 text-xs text-slate-300 outline-none transition focus:border-indigo-400/50"
+                className="h-9 rounded-lg border border-line bg-raised px-3 text-xs text-foreground outline-none transition focus:border-brand-400/50"
               >
                 <option value="all">Todas as redes</option>
                 <option value="instagram">Instagram</option>
@@ -361,7 +361,7 @@ export default function SchedulingCalendar({
                 onChange={(event) =>
                   setStatusFilter(event.target.value)
                 }
-                className="h-9 rounded-lg border border-white/10 bg-[#171c28] px-3 text-xs text-slate-300 outline-none transition focus:border-indigo-400/50"
+                className="h-9 rounded-lg border border-line bg-raised px-3 text-xs text-foreground outline-none transition focus:border-brand-400/50"
               >
                 <option value="all">Todos os status</option>
                 <option value="draft">Rascunhos</option>
@@ -372,7 +372,7 @@ export default function SchedulingCalendar({
                 <option value="failed">Falhas</option>
               </select>
 
-              <div className="flex rounded-lg border border-white/10 bg-[#171c28] p-0.5">
+              <div className="flex rounded-lg border border-line bg-raised p-0.5">
                 <button
                   type="button"
                   aria-label="Visualização de calendário"
@@ -380,8 +380,8 @@ export default function SchedulingCalendar({
                   onClick={() => setView('calendar')}
                   className={`rounded-md px-2.5 py-1.5 text-xs transition ${
                     view === 'calendar'
-                      ? 'bg-indigo-400/15 text-indigo-200'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-brand-400/15 text-brand-200'
+                      : 'text-muted hover:text-heading'
                   }`}
                 >
                   <CalendarDays size={15} className="inline"/> Mês
@@ -393,8 +393,8 @@ export default function SchedulingCalendar({
                   onClick={() => setView('list')}
                   className={`rounded-md px-2.5 py-1.5 text-xs transition ${
                     view === 'list'
-                      ? 'bg-indigo-400/15 text-indigo-200'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-brand-400/15 text-brand-200'
+                      : 'text-muted hover:text-heading'
                   }`}
                 >
                   <List size={15} className="inline"/> Agenda
@@ -405,7 +405,7 @@ export default function SchedulingCalendar({
                 <button
                   type="button"
                   onClick={openNewPost}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-500 px-3.5 text-xs font-semibold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-indigo-400"
+                  className="button-primary text-xs"
                 >
                   <Plus size={15} />
                   Nova publicação
@@ -414,19 +414,19 @@ export default function SchedulingCalendar({
             </div>
           </div>
 
-          <div className={`${allDates ? 'hidden' : 'flex'} mt-6 items-center justify-between border-t border-white/[0.06] pt-4`}>
+          <div className={`${allDates ? 'hidden' : 'flex'} mt-6 items-center justify-between border-t border-line pt-4`}>
             <button
               type="button"
               onClick={() => changeMonth(-1)}
               aria-label="Mês anterior"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-slate-300 transition hover:border-indigo-400/40 hover:bg-white/[0.04]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-foreground transition hover:border-brand-400/40 hover:bg-raised"
             >
               <ChevronLeft size={17} />
             </button>
             <button
               type="button"
               onClick={() => setCurrentDate(new Date())}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-white"
+              className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-raised hover:text-heading"
             >
               Hoje
             </button>
@@ -434,7 +434,7 @@ export default function SchedulingCalendar({
               type="button"
               onClick={() => changeMonth(1)}
               aria-label="Próximo mês"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-slate-300 transition hover:border-indigo-400/40 hover:bg-white/[0.04]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-foreground transition hover:border-brand-400/40 hover:bg-raised"
             >
               <ChevronRight size={17} />
             </button>
@@ -445,15 +445,15 @@ export default function SchedulingCalendar({
               role="status"
               className={`mt-3 text-xs ${
                 rescheduleMessage.startsWith('Post reagendado')
-                  ? 'text-emerald-200'
-                  : 'text-amber-200'
+                  ? 'text-positive'
+                  : 'text-warning'
               }`}
             >
               {rescheduleMessage}
             </p>
           )}
           {view === 'calendar' && posts.some((post) => post.status === 'pending') && (
-            <p className="mt-2 text-[10px] text-slate-600">
+            <p className="mt-2 text-[10px] text-muted">
               Arraste um post agendado para outro dia para preservar o horário e reagendá-lo.
             </p>
           )}
@@ -465,7 +465,7 @@ export default function SchedulingCalendar({
                   {weekDays.map((day) => (
                     <div
                       key={day}
-                      className="pb-2 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+                      className="pb-2 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted"
                     >
                       {day}
                     </div>
@@ -475,7 +475,7 @@ export default function SchedulingCalendar({
                   {blanks.map((index) => (
                     <div
                       key={`blank-${index}`}
-                      className="min-h-[170px] rounded-xl bg-white/[0.015]"
+                      className="min-h-[170px] rounded-xl bg-raised"
                     />
                   ))}
                   {days.map((day) => {
@@ -506,7 +506,7 @@ export default function SchedulingCalendar({
                           const postId = event.dataTransfer.getData('text/plain');
                           void handleDropOnDay(postId, day);
                         }}
-                        className={`group relative ${currentWeek.some(date => date.getDate() === day && date.getMonth() === month && date.getFullYear() === year) ? 'min-h-[240px] ring-1 ring-indigo-400/40' : 'min-h-[170px]'} rounded-xl border border-white/[0.055] bg-[#171c28]/70 p-1.5 transition hover:border-indigo-400/30 hover:bg-[#1a2030] sm:p-2`}
+                        className={`group relative ${currentWeek.some(date => date.getDate() === day && date.getMonth() === month && date.getFullYear() === year) ? 'min-h-[240px] ring-1 ring-brand-400/40' : 'min-h-[170px]'} rounded-xl border border-line bg-raised/70 p-1.5 transition hover:border-brand-400/30 hover:bg-raised sm:p-2`}
                       >
                         <button
                           type="button"
@@ -515,8 +515,8 @@ export default function SchedulingCalendar({
                           onClick={() => openModal(new Date(year, month, day))}
                           className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium ${
                             isToday
-                              ? 'bg-indigo-500 text-white shadow-md shadow-indigo-950/60'
-                              : 'text-slate-400 hover:bg-white/10 hover:text-white'
+                              ? 'bg-brand-500 text-white shadow-md shadow-brand-950/60'
+                              : 'text-muted hover:bg-raised hover:text-heading'
                           }`}
                         >
                           {day}
@@ -526,7 +526,7 @@ export default function SchedulingCalendar({
                             type="button"
                             aria-label={`Adicionar post em ${day}`}
                             onClick={() => openModal(new Date(year, month, day))}
-                            className="absolute right-1.5 top-1.5 rounded-md p-1 text-slate-500 opacity-0 transition hover:bg-indigo-400/15 hover:text-indigo-200 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
+                            className="absolute right-1.5 top-1.5 rounded-md p-1 text-muted opacity-0 transition hover:bg-brand-400/15 hover:text-brand-200 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100"
                           >
                             <Plus size={13} />
                           </button>
@@ -536,10 +536,10 @@ export default function SchedulingCalendar({
                           {dayPosts.map((post) => {
                             const statusColor =
                               post.status === 'failed'
-                                ? 'border-rose-400/20 bg-rose-400/[0.09] text-rose-100'
+                                ? 'border-rose-400/20 bg-rose-400/[0.09] text-negative'
                                 : post.status === 'published'
-                                  ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-100'
-                                  : 'border-indigo-400/20 bg-indigo-400/[0.09] text-indigo-100';
+                                  ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-positive'
+                                  : 'border-brand-400/20 bg-brand-400/[0.09] text-brand-100';
                             return (
                               <button
                                 type="button"
@@ -570,7 +570,7 @@ export default function SchedulingCalendar({
                   {trailingBlanks.map((index) => (
                     <div
                       key={`trailing-${index}`}
-                      className="min-h-[170px] rounded-xl bg-white/[0.015]"
+                      className="min-h-[170px] rounded-xl bg-raised"
                     />
                   ))}
                 </div>
@@ -586,22 +586,22 @@ export default function SchedulingCalendar({
           )}
         </div>
 
-        <aside hidden={allDates} className="rounded-2xl border border-white/[0.07] bg-[#11151f] p-5">
+        <aside hidden={allDates} className="rounded-2xl border border-line bg-surface p-5">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-semibold text-white">Próximos posts</h3>
-              <p className="mt-1 text-xs text-slate-500">Sua fila de conteúdo</p>
+              <h3 className="font-semibold text-heading">Próximos posts</h3>
+              <p className="mt-1 text-xs text-muted">Sua fila de conteúdo</p>
             </div>
-            <span className="rounded-lg bg-indigo-400/10 px-2 py-1 text-xs font-medium text-indigo-200">
+            <span className="rounded-lg bg-brand-400/10 px-2 py-1 text-xs font-medium text-brand-200">
               {upcomingPosts.length}
             </span>
           </div>
 
           {upcomingPosts.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-white/10 px-4 py-8 text-center">
-              <CalendarDays size={22} className="mx-auto text-slate-600" />
-              <p className="mt-3 text-sm text-slate-400">Sua fila está vazia</p>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
+            <div className="mt-6 rounded-xl border border-dashed border-line px-4 py-8 text-center">
+              <CalendarDays size={22} className="mx-auto text-muted" />
+              <p className="mt-3 text-sm text-muted">Sua fila está vazia</p>
+              <p className="mt-1 text-xs leading-5 text-muted">
                 Agende um post para organizar suas próximas publicações.
               </p>
             </div>
@@ -613,10 +613,10 @@ export default function SchedulingCalendar({
                   key={post._id}
                   disabled={!canCreatePosts}
                   onClick={() => openModal(new Date(post.scheduledFor), post)}
-                  className="w-full rounded-xl border border-white/[0.05] bg-white/[0.02] p-3 text-left transition hover:border-indigo-400/20 hover:bg-white/[0.04]"
+                  className="w-full rounded-xl border border-line bg-raised p-3 text-left transition hover:border-brand-400/20 hover:bg-raised"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-indigo-200">
+                    <span className="text-[11px] font-medium text-brand-200">
                       {formatZonedDate(post.scheduledFor, getPostTimeZone(post))} · {formatZonedTime(post.scheduledFor, getPostTimeZone(post))}
                     </span>
                     <PlatformBadges
@@ -624,7 +624,7 @@ export default function SchedulingCalendar({
                       statuses={post.platformStatuses}
                     />
                   </div>
-                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-300">
+                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-foreground">
                     {post.caption || 'Post sem legenda'}
                   </p>
                 </button>
@@ -632,20 +632,20 @@ export default function SchedulingCalendar({
             </div>
           )}
 
-          <div className="mt-6 border-t border-white/[0.06] pt-5">
+          <div className="mt-6 border-t border-line pt-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold text-white">Rascunhos</h3>
-                <p className="mt-1 text-xs text-slate-500">Conteúdos ainda sem agendamento</p>
+                <h3 className="font-semibold text-heading">Rascunhos</h3>
+                <p className="mt-1 text-xs text-muted">Conteúdos ainda sem agendamento</p>
               </div>
-              <span className="rounded-lg bg-slate-400/10 px-2 py-1 text-xs font-medium text-slate-300">
+              <span className="rounded-lg bg-slate-400/10 px-2 py-1 text-xs font-medium text-foreground">
                 {drafts.length}
               </span>
             </div>
             {drafts.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-white/10 px-4 py-6 text-center">
-                <FileText size={20} className="mx-auto text-slate-600" />
-                <p className="mt-2 text-xs text-slate-500">Nenhum rascunho salvo</p>
+              <div className="mt-4 rounded-xl border border-dashed border-line px-4 py-6 text-center">
+                <FileText size={20} className="mx-auto text-muted" />
+                <p className="mt-2 text-xs text-muted">Nenhum rascunho salvo</p>
               </div>
             ) : (
               <div className="mt-3 space-y-2">
@@ -655,26 +655,26 @@ export default function SchedulingCalendar({
                     key={post._id}
                     disabled={!canCreatePosts}
                     onClick={() => openModal(getPostDate(post), post)}
-                    className="w-full rounded-xl border border-white/[0.05] bg-white/[0.02] p-3 text-left transition hover:border-slate-300/20 hover:bg-white/[0.04]"
+                    className="w-full rounded-xl border border-line bg-raised p-3 text-left transition hover:border-slate-300/20 hover:bg-raised"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-slate-300">
+                      <span className="text-[11px] font-medium text-foreground">
                         Rascunho
                       </span>
                       <PlatformBadges platforms={post.platforms} />
                     </div>
-                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-300">
+                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-foreground">
                       {post.caption || 'Rascunho sem legenda'}
                     </p>
                     {post.mediaUrls.length > 0 && (
-                      <p className="mt-1 text-[10px] text-slate-500">
+                      <p className="mt-1 text-[10px] text-muted">
                         {post.mediaUrls.length} {post.mediaUrls.length === 1 ? 'mídia' : 'mídias'}
                       </p>
                     )}
                   </button>
                 ))}
                 {drafts.length > 5 && (
-                  <p className="px-1 text-[11px] text-slate-500">
+                  <p className="px-1 text-[11px] text-muted">
                     + {drafts.length - 5} {drafts.length - 5 === 1 ? 'rascunho' : 'rascunhos'}
                   </p>
                 )}
@@ -683,8 +683,8 @@ export default function SchedulingCalendar({
           </div>
 
           <div className="mt-5 rounded-xl border border-amber-300/10 bg-amber-300/[0.04] p-3">
-            <p className="text-[11px] font-semibold text-amber-100">Publicação automática</p>
-            <p className="mt-1 text-[11px] leading-5 text-slate-500">
+            <p className="text-[11px] font-semibold text-warning">Publicação automática</p>
+            <p className="mt-1 text-[11px] leading-5 text-muted">
               Os posts ficam organizados aqui. Conecte as contas sociais para habilitar o envio direto às plataformas.
             </p>
           </div>

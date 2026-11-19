@@ -47,16 +47,16 @@ export default function ApprovalQueue({ posts }: { posts: PostRecord[] }) {
   };
 
   return posts.length === 0 ? (
-    <div className="rounded-2xl border border-dashed border-white/10 bg-[#11151f] px-5 py-12 text-center">
-      <p className="text-sm font-medium text-slate-300">Nenhuma publicação aguardando aprovação</p>
-      <p className="mt-2 text-xs text-slate-500">Novos posts enviados por editores aparecerão aqui.</p>
+    <div className="rounded-2xl border border-dashed border-line bg-surface px-5 py-12 text-center">
+      <p className="text-sm font-medium text-foreground">Nenhuma publicação aguardando aprovação</p>
+      <p className="mt-2 text-xs text-muted">Novos posts enviados por editores aparecerão aqui.</p>
     </div>
   ) : (
     <div className="space-y-3">
       {posts.map((post) => (
-        <article key={post._id} className="rounded-2xl border border-white/[0.07] bg-[#11151f] p-5 sm:p-6">
+        <article key={post._id} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted">
               Agendado para{' '}
               {post.scheduledFor
                 ? new Date(post.scheduledFor).toLocaleString('pt-BR', {
@@ -66,19 +66,19 @@ export default function ApprovalQueue({ posts }: { posts: PostRecord[] }) {
                   })
                 : 'horário não definido'}
             </p>
-            <span className="rounded-full bg-amber-300/10 px-2.5 py-1 text-[10px] font-medium text-amber-100">
+            <span className="rounded-full bg-amber-300/10 px-2.5 py-1 text-[10px] font-medium text-warning">
               {post.platforms.map((platform) => PLATFORM_LABELS[platform]).join(' · ')}
             </span>
           </div>
-          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-slate-200">
+          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-foreground">
             {post.caption || 'Post sem legenda'}
           </p>
           {post.mediaUrls.length > 0 && (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-muted">
               {post.mediaUrls.length} {post.mediaUrls.length === 1 ? 'mídia anexada' : 'mídias anexadas'}
             </p>
           )}
-          <label className="mt-5 block text-xs text-slate-400" htmlFor={`review-${post._id}`}>
+          <label className="mt-5 block text-xs text-muted" htmlFor={`review-${post._id}`}>
             Comentário da revisão
             <textarea
               id={`review-${post._id}`}
@@ -92,11 +92,11 @@ export default function ApprovalQueue({ posts }: { posts: PostRecord[] }) {
                 }))
               }
               placeholder="Obrigatório para devolver o post"
-              className="mt-2 w-full resize-y rounded-lg border border-white/10 bg-[#0c1018] p-3 text-sm text-slate-100 outline-none focus:border-indigo-400/50"
+              className="mt-2 w-full resize-y rounded-lg border border-line bg-background p-3 text-sm text-foreground outline-none focus:border-brand-400/50"
             />
           </label>
           {messages[post._id] && (
-            <p role="status" className="mt-3 text-xs text-indigo-100">
+            <p role="status" className="mt-3 text-xs text-brand-100">
               {messages[post._id]}
             </p>
           )}
@@ -105,7 +105,7 @@ export default function ApprovalQueue({ posts }: { posts: PostRecord[] }) {
               type="button"
               disabled={workingId !== null}
               onClick={() => void handleReview(post._id, 'reject')}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-400/20 px-3 text-xs font-medium text-rose-200 transition hover:bg-rose-400/[0.08] disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-400/20 px-3 text-xs font-medium text-negative transition hover:bg-rose-400/[0.08] disabled:opacity-50"
             >
               {workingId === post._id ? <LoaderCircle size={14} className="animate-spin" /> : <X size={14} />}
               Pedir ajustes
@@ -114,7 +114,7 @@ export default function ApprovalQueue({ posts }: { posts: PostRecord[] }) {
               type="button"
               disabled={workingId !== null}
               onClick={() => void handleReview(post._id, 'approve')}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-white transition hover:bg-emerald-400 disabled:opacity-50"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
             >
               {workingId === post._id ? <LoaderCircle size={14} className="animate-spin" /> : <Check size={14} />}
               Aprovar

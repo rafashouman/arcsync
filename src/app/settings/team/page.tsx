@@ -32,21 +32,21 @@ async function TeamContent() {
   ]);
 
   return (
-    <main className="min-h-screen px-4 py-6 text-slate-200 sm:px-7 sm:py-9">
+    <main className="min-h-screen px-4 py-6 text-foreground sm:px-7 sm:py-9">
       <div className="mx-auto max-w-4xl">
         <header className="mb-8 flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-heading">
             <ArrowLeft size={16} />
             Voltar ao início
           </Link>
           <SignOutButton email={user.email} />
         </header>
         <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
             Configurações
           </p>
-          <h1 className="mt-2 text-2xl font-semibold text-white">Equipe e permissões</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <h1 className="mt-2 text-2xl font-semibold text-heading">Equipe e permissões</h1>
+          <p className="mt-2 text-sm text-muted">
             Convide pessoas e defina quem cria, revisa e gerencia contas sociais.
           </p>
         </div>
@@ -67,7 +67,7 @@ export default function TeamPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+        <main className="flex min-h-screen items-center justify-center text-sm text-muted">
           Carregando equipe...
         </main>
       }

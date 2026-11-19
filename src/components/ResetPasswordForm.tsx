@@ -58,16 +58,16 @@ export default function ResetPasswordForm({ token }: { token: string }) {
 
   if (isComplete) {
     return (
-      <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#11151f] p-6 text-center shadow-2xl shadow-black/30 sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">
+      <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-center shadow-2xl shadow-black/30 sm:p-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-heading">
           Senha atualizada
         </h1>
-        <p className="mt-3 text-sm leading-6 text-slate-400">
+        <p className="mt-3 text-sm leading-6 text-muted">
           Suas sessões anteriores foram encerradas. Entre novamente com a nova senha.
         </p>
         <Link
           href="/login"
-          className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 text-sm font-semibold text-white transition hover:bg-indigo-400"
+          className="button-primary mt-6 w-full disabled:opacity-50"
         >
           Ir para o login
           <ArrowRight size={16} />
@@ -77,24 +77,24 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#11151f] p-6 shadow-2xl shadow-black/30 sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-300">
+    <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl shadow-black/30 sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
         Recuperação de conta
       </p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-heading">
         Crie uma nova senha
       </h1>
-      <p className="mt-2 text-sm leading-6 text-slate-400">
+      <p className="mt-2 text-sm leading-6 text-muted">
         A senha deve ter entre 12 e 128 caracteres.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-slate-300">Nova senha</span>
+          <span className="text-xs font-medium text-foreground">Nova senha</span>
           <span className="relative block">
             <LockKeyhole
               size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
               type="password"
@@ -105,13 +105,13 @@ export default function ResetPasswordForm({ token }: { token: string }) {
               maxLength={128}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0c1018] pl-10 pr-3 text-sm text-slate-100 outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
+              className="h-11 w-full rounded-xl border border-line bg-background pl-10 pr-3 text-sm text-foreground outline-none transition focus:border-brand-400/50 focus:ring-2 focus:ring-brand-400/10"
             />
           </span>
         </label>
 
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-slate-300">
+          <span className="text-xs font-medium text-foreground">
             Confirme a nova senha
           </span>
           <input
@@ -123,12 +123,12 @@ export default function ResetPasswordForm({ token }: { token: string }) {
             maxLength={128}
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value)}
-            className="h-11 w-full rounded-xl border border-white/[0.09] bg-[#0c1018] px-3 text-sm text-slate-100 outline-none transition focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/10"
+            className="h-11 w-full rounded-xl border border-line bg-background px-3 text-sm text-foreground outline-none transition focus:border-brand-400/50 focus:ring-2 focus:ring-brand-400/10"
           />
         </label>
 
         {errorMessage && (
-          <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-rose-200">
+          <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.06] p-3 text-xs leading-5 text-negative">
             {errorMessage}
           </p>
         )}
@@ -136,7 +136,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 text-sm font-semibold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="button-primary w-full disabled:opacity-50"
         >
           {isSubmitting ? (
             <LoaderCircle size={17} className="animate-spin" />

@@ -7,6 +7,18 @@ variáveis de ambiente e domínio existente) foram mantidos por compatibilidade.
 A alteração local não atualiza o nome/logo nos painéis dos provedores OAuth,
 o remetente SMTP configurado no ambiente nem publica uma nova versão na VPS.
 
+## Identidade visual
+
+O tema Órbita Cobalto aproxima o aplicativo da NexuSync: fundo `#080B12`,
+cobalto `#3459FF`, ciano `#36D6E7`, lima `#D4FF38` nas ações principais e
+Geist na interface. As cores de superfície, texto, foco e estados são tokens
+semânticos em `src/app/globals.css`, com valores próprios para o modo claro.
+Use as classes `bg-surface`, `bg-raised`, `text-heading`, `text-muted`,
+`text-positive`, `text-warning`, `text-negative` e `button-primary` para manter
+novos componentes consistentes. A prévia de redes sociais mantém sua própria
+superfície clara. `BrandLogo` reutiliza a silhueta do símbolo original, e
+`OrbitVisual` usa SVG/CSS com suporte a redução de movimento.
+
 Arcsync é um MVP de calendário editorial para planejar posts de Instagram,
 TikTok e YouTube. Inclui visualização em calendário e lista, filtros por rede,
 criação/edição/exclusão de agendamentos e rascunhos, autenticação própria com

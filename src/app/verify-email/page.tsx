@@ -14,7 +14,7 @@ interface VerifyEmailPageProps {
 export default function VerifyEmailPage(props: VerifyEmailPageProps) {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <Suspense fallback={<p className="text-sm text-slate-400">Carregando...</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Carregando...</p>}>
         <VerifyEmailContent {...props} />
       </Suspense>
     </main>

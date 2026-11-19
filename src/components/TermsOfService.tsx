@@ -4,7 +4,7 @@ import PublicInfoLayout from '@/src/components/PublicInfoLayout';
 export default function TermsOfService() {
   return (
     <PublicInfoLayout title="Termos de Serviço">
-      <p className="text-sm text-slate-400">Última atualização: 10 de novembro de 2026.</p>
+      <p className="text-sm text-muted">Última atualização: 10 de novembro de 2026.</p>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">1. Sobre o Arcsync</h2>

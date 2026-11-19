@@ -67,12 +67,12 @@ async function AccountsContent({ searchParams }: AccountsPageProps) {
   };
 
   return (
-    <main className="min-h-screen px-4 py-6 text-slate-200 sm:px-7 sm:py-9">
+    <main className="min-h-screen px-4 py-6 text-foreground sm:px-7 sm:py-9">
       <div className="mx-auto max-w-4xl">
         <header className="mb-8 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
+            className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-heading"
           >
             <ArrowLeft size={16} />
             Voltar ao início
@@ -81,12 +81,12 @@ async function AccountsContent({ searchParams }: AccountsPageProps) {
         </header>
 
         <div className="mb-6 flex items-start gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-400/10 text-indigo-300">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300">
             <Settings2 size={19} />
           </span>
           <div>
-            <h1 className="text-xl font-semibold text-white">Contas sociais</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <h1 className="text-xl font-semibold text-heading">Contas sociais</h1>
+            <p className="mt-1 text-sm text-muted">
               Contas compartilhadas com o workspace {workspace.workspaceName}.
             </p>
           </div>
@@ -132,7 +132,7 @@ export default function AccountsPage(props: AccountsPageProps) {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+        <main className="flex min-h-screen items-center justify-center text-sm text-muted">
           Carregando contas sociais...
         </main>
       }

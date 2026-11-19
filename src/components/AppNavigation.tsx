@@ -3,18 +3,28 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
+import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, House, Link2, ShieldCheck, Users } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import ThemeToggle from './ThemeToggle';
 
-const links = [['/', 'Início'], ['/calendar', 'Calendário'], ['/analytics', 'Estatísticas'], ['/monitoring', 'Monitoramento'], ['/settings/accounts', 'Contas sociais'], ['/settings/team', 'Equipe'], ['/settings/privacy', 'Privacidade'], ['/approvals', 'Aprovações']];
+const links = [
+  { href: '/', label: 'Início', Icon: House },
+  { href: '/calendar', label: 'Calendário', Icon: CalendarDays },
+  { href: '/approvals', label: 'Aprovações', Icon: CircleCheck },
+  { href: '/analytics', label: 'Estatísticas', Icon: ChartNoAxesCombined },
+  { href: '/monitoring', label: 'Monitoramento', Icon: Activity },
+  { href: '/settings/accounts', label: 'Contas sociais', Icon: Link2 },
+  { href: '/settings/team', label: 'Equipe', Icon: Users },
+  { href: '/settings/privacy', label: 'Privacidade', Icon: ShieldCheck },
+];
 function NavigationLinks({ pathname }: { pathname?: string }) {
-  return <nav aria-label="Navegação principal">{links.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>)}</nav>;
+  return <nav aria-label="Navegação principal">{links.map(({ href, label, Icon }) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}><Icon size={14} aria-hidden="true" />{label}</Link>)}</nav>;
 }
 function ActiveNavigation() { return <NavigationLinks pathname={usePathname()}/>; }
 export default function AppNavigation() {
   return <header className="app-navigation">
     <a className="skip-link" href="#page-content">Pular para o conteúdo</a>
-    <div className="app-navigation-top"><Link href="/" aria-label="Arcsync — início"><BrandLogo /></Link><ThemeToggle /></div>
+    <div className="app-navigation-top"><div className="brand-lockup"><Link href="/" aria-label="Arcsync - início"><BrandLogo /></Link><span className="brand-family">Uma criação<b>NexuSync</b></span></div><ThemeToggle /></div>
     <Suspense fallback={<NavigationLinks/>}><ActiveNavigation/></Suspense>
   </header>;
 }

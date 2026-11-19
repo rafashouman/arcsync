@@ -19,22 +19,22 @@ export const platformDetails: Record<
   tiktok: {
     label: 'TikTok',
     icon: TikTokIcon,
-    color: 'text-cyan-200 bg-cyan-400/10 border-cyan-400/20',
+    color: 'text-accent bg-cyan-400/10 border-cyan-400/20',
   },
   facebook: {label:'Facebook',icon:FacebookIcon, color:'text-blue-300',},
   youtube: {
     label: 'YouTube',
     icon: YoutubeIcon,
-    color: 'text-red-300 bg-red-400/10 border-red-400/20',
+    color: 'text-negative bg-red-400/10 border-red-400/20',
   },
 };
 
 const statusDetails = {
-  draft: { label: 'Rascunho', color: 'text-slate-300 bg-slate-400/10' },
-  pending: { label: 'Agendado', color: 'text-indigo-200 bg-indigo-400/10' },
-  processing: { label: 'Publicando', color: 'text-amber-200 bg-amber-400/10' },
-  published: { label: 'Publicado', color: 'text-emerald-200 bg-emerald-400/10' },
-  failed: { label: 'Falhou', color: 'text-rose-200 bg-rose-400/10' },
+  draft: { label: 'Rascunho', color: 'text-foreground bg-slate-400/10' },
+  pending: { label: 'Agendado', color: 'text-brand-200 bg-brand-400/10' },
+  processing: { label: 'Publicando', color: 'text-warning bg-amber-400/10' },
+  published: { label: 'Publicado', color: 'text-positive bg-emerald-400/10' },
+  failed: { label: 'Falhou', color: 'text-negative bg-rose-400/10' },
 } as const;
 
 export function PlatformBadges({
@@ -90,12 +90,12 @@ export function StatusBadge({ post }: { post: PostRecord }) {
     post.approvalStatus === 'pending'
       ? {
           label: 'Aguardando aprovação',
-          color: 'text-amber-100 bg-amber-300/10',
+          color: 'text-warning bg-amber-300/10',
         }
       : post.approvalStatus === 'rejected'
         ? {
             label: 'Ajustes solicitados',
-            color: 'text-rose-100 bg-rose-400/10',
+            color: 'text-negative bg-rose-400/10',
           }
         : statusDetails[post.status];
   const Icon = post.approvalStatus === 'pending' ? Clock3 : post.approvalStatus === 'rejected' || post.publishMayHaveSucceeded ? AlertCircle : {

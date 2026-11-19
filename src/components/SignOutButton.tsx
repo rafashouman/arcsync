@@ -31,11 +31,11 @@ export default function SignOutButton({ email }: { email: string | null }) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="hidden max-w-[220px] truncate text-xs text-slate-400 sm:inline">
+      <span className="hidden max-w-[220px] truncate text-xs text-muted sm:inline">
         {email ?? 'Conta Arcsync'}
       </span>
       {errorMessage && (
-        <span role="alert" className="text-[11px] text-rose-300">
+        <span role="alert" className="text-[11px] text-negative">
           {errorMessage}
         </span>
       )}
@@ -44,7 +44,7 @@ export default function SignOutButton({ email }: { email: string | null }) {
         onClick={() => void signOut()}
         disabled={isSigningOut}
         aria-label="Sair da conta"
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/[0.08] px-3 text-xs font-medium text-slate-300 transition hover:border-white/15 hover:bg-white/[0.04] hover:text-white disabled:opacity-50"
+        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-xs font-medium text-foreground transition hover:border-line hover:bg-raised hover:text-heading disabled:opacity-50"
       >
         {isSigningOut ? (
           <LoaderCircle size={14} className="animate-spin" />

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import AuthForm from '@/src/components/AuthForm';
+import OrbitVisual from '@/src/components/OrbitVisual';
+import styles from './login.module.css';
 
 export const metadata: Metadata = {
   title: 'Entrar | Arcsync',
@@ -29,13 +31,20 @@ async function LoginContent({
       : '/';
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md">
-        <AuthForm redirectTo={redirectTo} />
-        <nav className="mt-5 flex flex-wrap justify-center gap-4 text-xs text-slate-400" aria-label="Informações públicas"><Link href="/about">Sobre</Link><Link href="/privacy">Privacidade</Link><Link href="/terms-service">Termos</Link><Link href="/support">Suporte</Link></nav>
-        <p className="mt-5 text-center text-[11px] leading-5 text-slate-600">
-          Suas publicações e arquivos são privados e vinculados à sua conta.
-        </p>
+    <main className={styles.page}>
+      <div className={styles.layout}>
+        <section className={styles.intro} aria-label="Sua criatividade, conectada">
+          <p>Da primeira ideia à próxima publicação</p>
+          <h2>Você cria.<br/><span>Nós publicamos.</span></h2>
+          <div className={styles.visual}><OrbitVisual /></div>
+        </section>
+        <div className={styles.content}>
+          <AuthForm redirectTo={redirectTo} />
+          <nav className="mt-5 flex flex-wrap justify-center gap-4 text-xs text-muted" aria-label="Informações públicas"><Link href="/about">Sobre</Link><Link href="/privacy">Privacidade</Link><Link href="/terms-service">Termos</Link><Link href="/support">Suporte</Link></nav>
+          <p className="mt-5 text-center text-[11px] leading-5 text-muted">
+            Suas publicações e arquivos são privados e vinculados à sua conta.
+          </p>
+        </div>
       </div>
     </main>
   );
@@ -45,7 +54,7 @@ export default function LoginPage(props: LoginPageProps) {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+        <main className="flex min-h-screen items-center justify-center text-sm text-muted">
           Carregando...
         </main>
       }
