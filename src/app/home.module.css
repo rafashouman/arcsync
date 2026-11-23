@@ -13,12 +13,12 @@
   background: color-mix(in srgb, var(--surface) 94%, transparent);
 }
 .hero::before { content: ''; position: absolute; z-index: -1; inset: 0; background: url('/orbit-field.svg') right center / cover no-repeat; opacity: .55; pointer-events: none; }
-.hero::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 3px; background: linear-gradient(90deg, var(--blue), #36d6e7 70%, var(--lime)); opacity: .7; }
+.hero::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 3px; background: linear-gradient(90deg, var(--blue), var(--accent) 70%, var(--orange)); opacity: .7; }
 .intro { position: relative; z-index: 1; }
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 23px; color: var(--accent); font: 500 10px/1.5 var(--font-geist-mono), monospace; letter-spacing: .12em; text-transform: uppercase; }
 .eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .intro h1 { font-size: clamp(2.5rem, 4.8vw, 4.6rem); line-height: 1.02; letter-spacing: -.065em; font-weight: 600; color: var(--heading); }
-.intro h1 span { color: light-dark(#3050d4, var(--lime)); }
+.intro h1 span { color: light-dark(#2d55fb, var(--accent)); }
 .intro p { max-width: 43ch; margin: 21px 0 26px; color: var(--muted); font-size: 14px; line-height: 1.75; }
 .actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .calendarLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 12px; }

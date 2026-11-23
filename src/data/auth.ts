@@ -246,7 +246,7 @@ export async function updateUserAnalyticsConsent(
         analyticsConsentUpdatedAt: updatedAt,
       },
     },
-    { new: true },
+    { returnDocument: 'after' },
   )
     .select('analyticsConsent analyticsConsentUpdatedAt')
     .lean();
@@ -293,7 +293,7 @@ export async function consumeAuthRateLimit(
     bucket = await AuthRateLimit.findOneAndUpdate(
       { key },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     ).lean();
   } catch (error) {
     if (
@@ -308,7 +308,7 @@ export async function consumeAuthRateLimit(
     bucket = await AuthRateLimit.findOneAndUpdate(
       { key },
       { $inc: { count: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
   }
 

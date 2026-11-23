@@ -94,7 +94,7 @@ export async function getWorkspaceContext(
         name: `${fallbackEmail.split('@')[0] || 'Meu'} workspace`,
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   ).lean();
   const workspaceId = String(workspace._id);
 
@@ -109,7 +109,7 @@ export async function getWorkspaceContext(
         status: 'active',
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
   await Promise.all([
     User.updateOne({ _id: userId }, { $set: { activeWorkspaceId: workspaceId } }),
@@ -271,7 +271,7 @@ export async function acceptWorkspaceInvitation(
         status: 'active',
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
   await User.updateOne(
     { _id: userId },

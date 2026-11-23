@@ -3,7 +3,7 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); align-items: center; gap: clamp(40px, 8vw, 120px); width: 100%; max-width: 1080px; margin-inline: auto; }
 .intro > p { margin-bottom: 24px; color: var(--accent); font: 10px/1.6 var(--font-geist-mono), monospace; letter-spacing: .12em; text-transform: uppercase; }
 .intro h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -.06em; }
-.intro h2 span { color: light-dark(#3050d4, var(--lime)); }
+.intro h2 span { color: light-dark(#2d55fb, var(--accent)); }
 .visual { max-width: 365px; margin-top: 35px; }
 .content { min-width: 0; }
 .content nav a { min-height: 28px; display: inline-flex; align-items: center; }

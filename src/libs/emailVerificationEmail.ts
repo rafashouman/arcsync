@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { getEmailVerificationUrl, getSmtpConfiguration } from '@/src/libs/passwordResetConfig';
-import { createSmtpTransport } from '@/src/libs/smtpTransport';
+import { sendAuthMail } from '@/src/libs/smtpTransport';
 
 function escapeHtml(value: string) {
   return value
@@ -25,11 +25,9 @@ export async function sendEmailVerification(email: string, token: string) {
     );
   }
 
-  const { from, transporter } = createSmtpTransport();
   const safeUrl = escapeHtml(verificationUrl);
 
-  await transporter.sendMail({
-    from,
+  await sendAuthMail({
     to: email,
     subject: 'Confirme seu e-mail do Arcsync',
     text: [
@@ -44,5 +42,5 @@ export async function sendEmailVerification(email: string, token: string) {
       '<p>O link expira em 24 horas e pode ser usado uma única vez.</p>',
       '<p>Se você não solicitou a criação da conta, ignore este e-mail.</p>',
     ].join(''),
-  });
+  }, verificationUrl);
 }

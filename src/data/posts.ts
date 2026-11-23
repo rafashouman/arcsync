@@ -319,7 +319,7 @@ export async function updatePostForWorkspace(
         ...(approvalStatus === 'pending' ? {approvalHistory:{action:'requested',userId:actorId,at:new Date()}} : {}),
       },
     },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
   if (post) await recordPublicationEvent(workspaceId, String(post._id), 'edited');
   return post ? serializePost(post) : null;
@@ -390,7 +390,7 @@ export async function retryFailedPostForWorkspace(
       },
       $push: {history:{at:new Date().toISOString(),event:'manual_retry'}},
     },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
   if (post) await recordPublicationEvent(workspaceId, String(post._id), 'manual_retry');
   return post ? serializePost(post) : null;
@@ -428,7 +428,7 @@ export async function reschedulePendingPostForWorkspace(
       publishMayHaveSucceeded: { $ne: true },
     },
     { $set: { scheduledFor }, $push: {history:{at:new Date().toISOString(),event:'rescheduled'}} },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
   if (post) await recordPublicationEvent(workspaceId, String(post._id), 'rescheduled');
   return post ? serializePost(post) : null;
@@ -552,7 +552,7 @@ export async function reviewPostForWorkspace(
         },
       },
     },
-    { new: true, runValidators: true },
+    { returnDocument: 'after', runValidators: true },
   ).lean();
   if (post) await recordPublicationEvent(workspaceId, String(post._id), action);
   return post ? serializePost(post) : null;
@@ -602,7 +602,7 @@ export async function claimDuePost(
       },
       $push: { history: {at: now.toISOString(), event:'claimed', runId} },
     },
-    { new: true, sort: { scheduledFor: 1 } },
+    { returnDocument: 'after', sort: { scheduledFor: 1 } },
   ).lean();
 
   if (!post) return null;

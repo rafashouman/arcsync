@@ -17,10 +17,32 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+function getMetadataBase() {
+  try {
+    return process.env.PUBLIC_APP_URL ? new URL(process.env.PUBLIC_APP_URL) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: getMetadataBase(),
   title: "Arcsync | Agendamento de publicações",
   description: "Planeje, organize e agende suas publicações para Instagram, Facebook, TikTok e YouTube com o Arcsync.",
   applicationName: "Arcsync",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
+  manifest: "/site.webmanifest",
+  openGraph: {
+    siteName: "Arcsync",
+    images: [{ url: "/Image-Social.png", width: 500, height: 500, alt: "Arcsync" }],
+  },
 };
 
 async function UserAnalyticsConsentSync() {

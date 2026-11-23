@@ -26,3 +26,26 @@ export function createSmtpTransport() {
     }),
   };
 }
+
+type AuthMail = { to: string; subject: string; text: string; html: string };
+
+/**
+ * Sends an authentication e-mail (verification, password reset).
+ * During `next dev` the action link is also printed to the server terminal and
+ * SMTP failures are only logged, so local accounts — including addresses that
+ * can never receive mail, such as `@*.local` — can still be confirmed.
+ */
+export async function sendAuthMail(mail: AuthMail, actionUrl: string) {
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  if (isDevelopment) {
+    console.info(`\n[dev] ${mail.subject} → ${mail.to}\n[dev] Link: ${actionUrl}\n`);
+  }
+
+  try {
+    const { from, transporter } = createSmtpTransport();
+    await transporter.sendMail({ from, ...mail });
+  } catch (error) {
+    if (!isDevelopment) throw error;
+    console.warn('[dev] Falha ao enviar e-mail via SMTP; use o link acima.', error);
+  }
+}

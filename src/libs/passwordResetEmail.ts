@@ -4,7 +4,7 @@ import {
   getPasswordResetUrl,
   getSmtpConfiguration,
 } from '@/src/libs/passwordResetConfig';
-import { createSmtpTransport } from '@/src/libs/smtpTransport';
+import { sendAuthMail } from '@/src/libs/smtpTransport';
 
 function escapeHtml(value: string) {
   return value
@@ -28,11 +28,9 @@ export async function sendPasswordResetEmail(email: string, token: string) {
     );
   }
 
-  const { from, transporter } = createSmtpTransport();
   const safeUrl = escapeHtml(resetUrl);
 
-  await transporter.sendMail({
-    from,
+  await sendAuthMail({
     to: email,
     subject: 'Redefina sua senha do Arcsync',
     text: [
@@ -45,5 +43,5 @@ export async function sendPasswordResetEmail(email: string, token: string) {
       `<p><a href="${safeUrl}">Redefinir senha</a></p>`,
       '<p>O link expira em uma hora. Se você não solicitou a redefinição, ignore este e-mail.</p>',
     ].join(''),
-  });
+  }, resetUrl);
 }
