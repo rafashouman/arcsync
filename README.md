@@ -24,6 +24,30 @@ TikTok e YouTube. Inclui visualização em calendário e lista, filtros por rede
 criação/edição/exclusão de agendamentos e rascunhos, autenticação própria com
 MongoDB, workspaces compartilhados, equipe e aprovação de conteúdo.
 
+## Automação
+
+Em **Automação** (`/settings/automation`), o proprietário e os administradores
+do workspace configuram:
+
+- **Fila de horários:** dias e horas em que o workspace costuma publicar. No
+  editor e na importação em lote, cada post pega o próximo horário livre. Um
+  horário é ocupado por agendamentos e por rascunhos com data sugerida.
+- **Conta de IA:** cada workspace conecta a própria conta, pelo login do
+  OpenRouter (OAuth com PKCE) ou por uma chave de API da Anthropic. O uso é
+  cobrado pelo provedor nessa conta. A chave fica cifrada na coleção
+  `aiconnections` com `SOCIAL_TOKEN_ENCRYPTION_KEY`; não há variável de ambiente
+  nova nem cadastro de aplicativo no OpenRouter.
+- **Instruções da marca:** texto que entra em toda legenda escrita pela IA.
+
+A assinatura do Claude ou do ChatGPT não pode ser usada por um site de
+terceiros, por isso a conexão exige créditos de API. Os modelos oferecidos
+ficam em `src/libs/aiModels.ts`. O navegador reduz as imagens e tira quadros do
+vídeo antes de enviar; vídeos que ele não abre, como alguns `.mov`, vão sem
+imagem. Uma legenda pode levar até 50 segundos: o proxy precisa aceitar isso.
+
+O site também é instalável como aplicativo (`public/site.webmanifest`). Ele
+abre em janela própria e precisa de internet.
+
 ## Executar localmente
 
 Requisitos: Docker Desktop com Docker Compose.

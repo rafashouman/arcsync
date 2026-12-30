@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:27119/feedsync_mvp_integration';
+process.env.SOCIAL_TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64');
 const {default: mongoose} = await import('mongoose');
 const data = await import('../src/data/posts');
 const {Post} = await import('../src/models/Post');
 const {planDestinations} = await import('../src/libs/destinationPlanning');
+const automation = await import('../src/data/automation');
+const {AiConnection} = await import('../src/models/AiConnection');
 const workspace = `test-${crypto.randomUUID()}`;
 try {
  const first = new Date(Date.now()-1000).toISOString(); const later = new Date(Date.now()+3600000).toISOString();
@@ -31,5 +34,19 @@ try {
  const archive = await data.listDeletedPostsForWorkspace(workspace);
  assert.ok(archive.find(p=>p._id===draft._id)?.history?.some(h=>h.event==='deleted'));
  assert.equal((await data.listDeletedPostsForWorkspace('other-workspace')).length,0);
- console.log('PASS: persistence, workspace isolation, concurrent claims, fencing, independent schedule, history.');
-} finally { if (mongoose.connection.readyState === 1) await Post.deleteMany({workspaceId:workspace}); await mongoose.disconnect(); }
+ const planned = await data.createPostForWorkspace(workspace,'test-user',{caption:'Queue',platforms:['instagram'],scheduledFor:null,suggestedFor:later,timeZone:'UTC',mediaUrls:[]},'draft');
+ assert.ok((await automation.listTakenTimes(workspace)).includes(later));
+ assert.deepEqual((await automation.listTakenTimes(workspace,planned._id)).filter(t=>t===later).length,(await automation.listTakenTimes(workspace)).filter(t=>t===later).length-1);
+ assert.equal((await automation.listTakenTimes('other-workspace')).length,0);
+ assert.equal(await automation.getAiCredentials(workspace),null);
+ await automation.saveAiConnection(workspace,'test-user','anthropic','sk-ant-integration-key1');
+ assert.ok(await automation.updateAiModel(workspace,'anthropic','claude-haiku-5-5'));
+ await automation.saveAiConnection(workspace,'test-user','anthropic','sk-ant-integration-key2');
+ assert.deepEqual(await automation.getAiCredentials(workspace),{provider:'anthropic',key:'sk-ant-integration-key2',model:'claude-haiku-5-5'});
+ const raw = await AiConnection.collection.findOne({workspaceId:workspace});
+ assert.ok(!JSON.stringify(raw).includes('sk-ant'));
+ assert.equal((await AiConnection.findOne({workspaceId:workspace}).lean()).encryptedKey,undefined);
+ await automation.deleteAiConnection(workspace);
+ assert.equal(await automation.getAiCredentials(workspace),null);
+ console.log('PASS: persistence, workspace isolation, concurrent claims, fencing, independent schedule, history, queue occupancy, encrypted AI key.');
+} finally { if (mongoose.connection.readyState === 1) { await Post.deleteMany({workspaceId:workspace}); await AiConnection.deleteMany({workspaceId:workspace}); } await mongoose.disconnect(); }

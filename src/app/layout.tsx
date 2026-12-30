@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
@@ -6,6 +6,7 @@ import "./globals.css";
 import AnalyticsConsentSync from '@/src/components/AnalyticsConsentSync';
 import AppNavigation from '@/src/components/AppNavigation';
 import { getCurrentUser } from '@/src/libs/authSession';
+import { INSTALL_LISTENER } from '@/src/libs/installListener';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,11 +40,14 @@ export const metadata: Metadata = {
     apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
   },
   manifest: "/site.webmanifest",
+  appleWebApp: { capable: true, title: "Arcsync", statusBarStyle: "black" },
   openGraph: {
     siteName: "Arcsync",
     images: [{ url: "/Image-Social.png", width: 500, height: 500, alt: "Arcsync" }],
   },
 };
+
+export const viewport: Viewport = { themeColor: "#080b12" };
 
 async function UserAnalyticsConsentSync() {
   const user = await getCurrentUser();
@@ -58,7 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head><script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('arcsync-theme')==='light'?'light':'dark'}catch{}" }}/></head>
+      <head><script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('arcsync-theme')==='light'?'light':'dark'}catch{}" + INSTALL_LISTENER }}/></head>
       <body className="min-h-full flex flex-col">
         <AppNavigation />
         <div id="page-content" tabIndex={-1}>{children}</div>

@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function PrivacyPage() {
   return <PublicInfoLayout title="Privacidade">
-    <p className="text-sm text-muted">Última atualização: 10 de novembro de 2026.</p>
+    <p className="text-sm text-muted">Última atualização: 30 de dezembro de 2026.</p>
 
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">1. Quem trata os dados</h2>
@@ -16,6 +16,7 @@ export default function PrivacyPage() {
         <li><strong>Conta e workspace:</strong> e-mail de acesso, identificadores internos, participação em equipes, convites e permissões.</li>
         <li><strong>Contas sociais:</strong> identificador e nome da conta conectada, permissões concedidas, dados técnicos da autorização e tokens de acesso necessários à integração.</li>
         <li><strong>Conteúdo e publicações:</strong> textos, arquivos de mídia, destino escolhido, configurações, horários, aprovações e estados ou mensagens de resultado do envio.</li>
+        <li><strong>Inteligência artificial (opcional):</strong> a chave da conta de IA que você conectar, o modelo escolhido, as instruções da marca e, a cada legenda pedida, o material descrito na seção 5.</li>
         <li><strong>Segurança e suporte:</strong> dados técnicos de sessão, confirmação de e-mail, recuperação de senha e informações necessárias para diagnosticar falhas ou responder a solicitações.</li>
       </ul>
     </section>
@@ -35,18 +36,20 @@ export default function PrivacyPage() {
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">5. Compartilhamento</h2>
       <p>Compartilhamos conteúdo e dados de conta com a rede social que você seleciona, na medida necessária para conectar a conta ou cumprir a publicação solicitada. Também utilizamos fornecedores de infraestrutura, banco de dados e envio de e-mails necessários à operação e à recuperação de acesso, compartilhando com cada um apenas os dados necessários à sua função no serviço.</p>
+      <p>O uso de inteligência artificial é opcional e só acontece quando alguém do workspace pede uma legenda. Nesse momento, enviamos ao provedor da conta de IA conectada (OpenRouter ou Anthropic) versões reduzidas das imagens ou de quadros do vídeo, o tema do post, o texto já escrito, as redes e o formato escolhidos e as instruções da marca. O OpenRouter repassa o pedido à empresa responsável pelo modelo escolhido, como Anthropic, OpenAI ou Google. Não enviamos seu e-mail, seus tokens sociais nem dados de outros posts. O provedor trata e retém esse material conforme os termos da sua conta com ele: consulte a <a className="underline" href="https://openrouter.ai/privacy">política do OpenRouter</a> e a <a className="underline" href="https://www.anthropic.com/legal/privacy">política da Anthropic</a>. Não peça legendas para mídias com informações confidenciais ou de pessoas que não autorizaram esse uso.</p>
       <p>O Arcsync não vende os tokens de acesso nem usa os dados obtidos pela integração da Meta para publicidade. Integrantes autorizados do workspace podem acessar informações conforme seus papéis e permissões.</p>
     </section>
 
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">6. Armazenamento, segurança e cookies</h2>
-      <p>As senhas são armazenadas em formato de hash e os tokens sociais são cifrados no servidor. Aplicamos controles técnicos para restringir o acesso aos dados, mas nenhum sistema conectado à internet pode ter segurança absoluta.</p>
-      <p>O Arcsync usa cookies técnicos necessários à sessão de acesso e à proteção do fluxo de autorização OAuth. Esses cookies não têm a finalidade de rastrear sua navegação em outros sites.</p>
+      <p>As senhas são armazenadas em formato de hash e os tokens sociais e a chave da conta de IA são cifrados no servidor. A chave de IA não volta a ser exibida: mostramos apenas os quatro últimos caracteres. Aplicamos controles técnicos para restringir o acesso aos dados, mas nenhum sistema conectado à internet pode ter segurança absoluta.</p>
+      <p>O Arcsync usa cookies técnicos necessários à sessão de acesso e à proteção dos fluxos de autorização das redes sociais e da conta de IA. Esses cookies não têm a finalidade de rastrear sua navegação em outros sites.</p>
     </section>
 
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">7. Retenção e exclusão</h2>
       <p>Mantemos os dados enquanto forem necessários para prestar o serviço, manter a segurança, cumprir obrigações legais e tratar solicitações. Remover um post do calendário não apaga necessariamente o histórico interno nem uma publicação já enviada à rede.</p>
+      <p>Ao desconectar a conta de IA em Automação, a chave é apagada do banco de dados do Arcsync. Cópias de segurança podem mantê-la, cifrada, até expirarem. Por isso, revogue também a chave no site do provedor.</p>
       <p>Você pode desconectar contas sociais nas configurações do Arcsync e revogar a autorização diretamente na plataforma. Para solicitar acesso, correção ou exclusão dos dados mantidos pelo Arcsync, consulte <Link className="underline" href="/data-deletion">Solicitar exclusão de dados</Link> e entre em contato pelo e-mail de suporte. O pedido é analisado pelo suporte e não é executado automaticamente nesta página. A exclusão no Arcsync não remove publicações já feitas nas redes sociais.</p>
     </section>
 

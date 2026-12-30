@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -18,17 +19,21 @@ import {
   Heart,
   ImagePlus,
   Info,
+  ListPlus,
   LoaderCircle,
   MessageCircle,
   Plus,
   RotateCcw,
   Send,
   Settings2,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
 import { historyEventLabel } from '@/src/libs/postHistory';
+import { nextQueueSlotsAction } from '@/src/app/actions/automationActions';
 import { listPostAccounts } from '@/src/app/actions/destinationActions';
+import { requestCaption } from '@/src/libs/captionClient';
 import { POST_FORMATS } from '@/src/libs/postFormats';
 import { useSchedulerStore } from '@/src/store/useSchedulerStore';
 import { getTikTokCreatorInfoForPost } from '@/src/app/actions/socialAccountActions';
@@ -387,6 +392,10 @@ function PostModalContent({
   const [isUploading, setIsUploading] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isWriting, setIsWriting] = useState(false);
+  const [writingError, setWritingError] = useState({ text: '', automation: false });
+  const [replacedText, setReplacedText] = useState<{ tab: 'all' | SocialPlatform; before: string; after: string } | null>(null);
+  const [queueStatus, setQueueStatus] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const hasTikTokSelected = selectedPlatforms.includes('tiktok');
@@ -548,6 +557,61 @@ function PostModalContent({
   const hashtagCount = (
     (currentTabText || caption).match(/#[\p{L}\p{N}_]+/gu) ?? []
   ).length;
+
+  function setTabText(tab: 'all' | SocialPlatform, text: string) {
+    if (tab === 'all') setCaption(text);
+    else if (tab === 'tiktok') setTikTokTitle(text);
+    else updateDestination(tab, { caption: text });
+  }
+
+  async function writeWithAi() {
+    if (isWriting) return;
+    const tab = activeCaptionTab;
+    const target = tab === 'all' ? undefined : tab;
+    const destination = destinations.find((d) => d.platform === (target ?? selectedPlatforms[0]));
+    const before = currentTabText;
+    const source = before || caption;
+    setIsWriting(true);
+    setWritingError({ text: '', automation: false });
+    setReplacedText(null);
+    const result = await requestCaption(
+      { platforms: selectedPlatforms, target, format: target || selectedPlatforms.length === 1 ? destination?.format : undefined, theme: '', text: source },
+      ((target && destination?.mediaUrls) || mediaUrls).map((url) => ({ url, isVideo: isVideoMediaUrl(url) })),
+    );
+    setIsWriting(false);
+    if (!result.success) {
+      setWritingError({ text: result.error, automation: result.stop });
+      return;
+    }
+    const after = result.caption.slice(0, tab === 'tiktok' ? 2200 : MAX_CAPTION_LENGTH);
+    setTabText(tab, after);
+    setReplacedText({ tab, before, after });
+    const youtube = destinations.find((d) => d.platform === 'youtube')?.youtube;
+    if (selectedPlatforms.includes('youtube') && youtube && !youtube.title.trim() && result.youtubeTitle) {
+      updateDestination('youtube', { youtube: { ...youtube, title: result.youtubeTitle } });
+    }
+  }
+
+  async function fillNextQueueSlot() {
+    if (queueStatus.busy) return;
+    setQueueStatus({ busy: true, error: '' });
+    try {
+      const result = await nextQueueSlotsAction(1, [], selectedPost?._id);
+      if (!result.success) {
+        setQueueStatus({ busy: false, error: result.error });
+        return;
+      }
+      const next = getDateTimeInputValues(result.slots[0], timeZone);
+      setScheduledDate(next.date);
+      setTime(next.time);
+      if (!useCustomSchedulePerNetwork) {
+        setDestinations((current) => current.map((d) => ({ ...d, scheduledFor: undefined })));
+      }
+      setQueueStatus({ busy: false, error: '' });
+    } catch {
+      setQueueStatus({ busy: false, error: 'Não foi possível consultar a fila. Tente de novo.' });
+    }
+  }
 
   const togglePlatform = (platform: SocialPlatform) => {
     setSelectedPlatforms((current) => {
@@ -1325,6 +1389,7 @@ function PostModalContent({
                     <textarea
                       id="post-caption"
                       value={caption}
+                      readOnly={isWriting}
                       maxLength={MAX_CAPTION_LENGTH}
                       onChange={(event) => setCaption(event.target.value)}
                       placeholder="Digite o texto principal do seu post (será usado em todas as redes selecionadas)..."
@@ -1336,6 +1401,7 @@ function PostModalContent({
                       id="tiktok-title"
                       aria-label="Texto tiktok"
                       value={tiktokTitle}
+                      readOnly={isWriting}
                       maxLength={2200}
                       onChange={(event) => setTikTokTitle(event.target.value)}
                       placeholder={`Texto específico para o TikTok (em branco, usa o texto da aba "Todos")...`}
@@ -1350,6 +1416,7 @@ function PostModalContent({
                           (d) => d.platform === activeCaptionTab,
                         )?.caption ?? ''
                       }
+                      readOnly={isWriting}
                       maxLength={MAX_CAPTION_LENGTH}
                       onChange={(event) =>
                         updateDestination(activeCaptionTab, {
@@ -1390,6 +1457,15 @@ function PostModalContent({
                         <Hash size={13} />
                         <span>{hashtagCount} hashtags</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => void writeWithAi()}
+                        disabled={isWriting || isUploading || isBusy || lockedPost}
+                        className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium text-accent transition hover:bg-surface disabled:opacity-60"
+                      >
+                        {isWriting ? <LoaderCircle size={13} className="animate-spin" aria-hidden="true"/> : <Sparkles size={13} aria-hidden="true"/>}
+                        <span>{isWriting ? 'Escrevendo…' : currentTabText.trim() ? 'Melhorar com IA' : 'Escrever com IA'}</span>
+                      </button>
                     </div>
                     <div className="flex items-center gap-3">
                       {(selectedPlatforms.includes('instagram') ||
@@ -1412,6 +1488,11 @@ function PostModalContent({
                     </div>
                   </div>
                 </div>
+                <p role="status" className={writingError.text ? 'mt-2 text-xs text-negative' : 'mt-2 text-xs text-muted empty:hidden'}>
+                  {writingError.text ? <>{writingError.text}{writingError.automation && <> <Link href="/settings/automation" target="_blank" className="font-semibold underline">Abrir Automação</Link></>}</>
+                    : replacedText?.tab === activeCaptionTab && replacedText.after === currentTabText ? <>Escrita pela IA. Confira antes de publicar. <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setTabText(replacedText.tab, replacedText.before); setReplacedText(null); }}>Desfazer</button></>
+                      : null}
+                </p>
               </div>
               <div>
                 <div className="mb-2.5 flex items-center justify-between">
@@ -1809,6 +1890,14 @@ function PostModalContent({
                       />
                     </label>
                   </div>
+                </div>
+
+                <div className="mt-2.5 text-xs">
+                  <button type="button" disabled={queueStatus.busy || isBusy || lockedPost} onClick={() => void fillNextQueueSlot()} className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline disabled:opacity-60">
+                    {queueStatus.busy ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true"/> : <ListPlus size={14} aria-hidden="true"/>}
+                    Usar o próximo horário livre da fila
+                  </button>
+                  <p role="status" className="mt-1 text-negative empty:hidden">{queueStatus.error && <>{queueStatus.error} <Link href="/settings/automation" target="_blank" className="font-semibold underline">Abrir Automação</Link></>}</p>
                 </div>
 
                 {/* Toggle for per-network custom date/time (like mLabs "⊕ Incluir mais dias e horários") */}
