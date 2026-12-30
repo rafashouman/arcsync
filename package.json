@@ -26,6 +26,7 @@
     "nodemailer": "^10.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "zustand": "^5.0.16"
   },
   "devDependencies": {

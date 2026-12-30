@@ -197,6 +197,7 @@ test('accepts a content draft without a platform or scheduled time', () => {
     caption: 'Ideia para depois',
     platforms: [],
     scheduledFor: null,
+    suggestedFor: null,
     timeZone: 'America/Sao_Paulo',
     mediaUrls: [],
     tiktokTitle: null,

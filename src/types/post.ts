@@ -69,6 +69,8 @@ export interface PostRecord {
   caption: string;
   platforms: SocialPlatform[];
   scheduledFor: string | null;
+  /** When a draft is meant to go out. It never triggers a publication. */
+  suggestedFor?: string | null;
   timeZone: string | null;
   mediaUrls: string[];
   tiktokTitle?: string | null;
@@ -91,6 +93,7 @@ export interface SchedulePostInput {
   caption: string;
   platforms: SocialPlatform[];
   scheduledFor: string | null;
+  suggestedFor?: string | null;
   timeZone: string;
   mediaUrls: string[];
   tiktokTitle?: string | null;

@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
-import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, House, Link2, ShieldCheck, Users } from 'lucide-react';
+import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, FileUp, House, Link2, ShieldCheck, Users } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import ThemeToggle from './ThemeToggle';
 
 const links = [
   { href: '/', label: 'Início', Icon: House },
   { href: '/calendar', label: 'Calendário', Icon: CalendarDays },
+  { href: '/import', label: 'Importar', Icon: FileUp },
   { href: '/approvals', label: 'Aprovações', Icon: CircleCheck },
   { href: '/analytics', label: 'Estatísticas', Icon: ChartNoAxesCombined },
   { href: '/monitoring', label: 'Monitoramento', Icon: Activity },

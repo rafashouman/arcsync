@@ -209,6 +209,14 @@ export function validatePostInput(
     scheduledFor = scheduledDate.toISOString();
   }
 
+  let suggestedFor: string | null = null;
+  if (saveAsDraft && data.suggestedFor !== undefined && data.suggestedFor !== null) {
+    if (typeof data.suggestedFor !== 'string' || Number.isNaN(Date.parse(data.suggestedFor))) {
+      return 'A data sugerida do rascunho é inválida.';
+    }
+    suggestedFor = new Date(data.suggestedFor).toISOString();
+  }
+
   if (
     !Array.isArray(data.mediaUrls) ||
     data.mediaUrls.length > MAX_MEDIA_FILES ||
@@ -312,6 +320,7 @@ export function validatePostInput(
     caption: data.caption.trim(),
     platforms: [...new Set(data.platforms)],
     scheduledFor: scheduledFor && destinations?.length ? new Date(Math.min(...destinations.map(d => Date.parse(d.scheduledFor || scheduledFor!)))).toISOString() : scheduledFor,
+    suggestedFor,
     timeZone: data.timeZone,
     mediaUrls: [...data.mediaUrls],
     tiktokTitle: data.platforms.includes('tiktok') ? tiktokTitle.trim() : null,

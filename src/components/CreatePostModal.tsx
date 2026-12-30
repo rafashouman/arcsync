@@ -47,7 +47,9 @@ import {
   YoutubeIcon,
 } from '@/src/components/icons/SocialIcons';
 import {
+  COMMON_TIME_ZONES,
   getDateTimeInputValues,
+  getDeviceTimeZone,
   isValidTimeZone,
   zonedDateTimeToIso,
 } from '@/src/libs/timeZones';
@@ -109,18 +111,6 @@ const TIKTOK_PRIVACY_LABELS: Record<TikTokPrivacyLevel, string> = {
   MUTUAL_FOLLOW_FRIENDS: 'Amigos',
   SELF_ONLY: 'Somente você (Privado)',
 };
-const COMMON_TIME_ZONES = [
-  'America/Sao_Paulo',
-  'America/Manaus',
-  'UTC',
-  'America/Mexico_City',
-  'America/New_York',
-  'America/Los_Angeles',
-  'Europe/Lisbon',
-  'Europe/London',
-  'Europe/Paris',
-  'Asia/Tokyo',
-];
 
 type PendingAction =
   | 'schedule'
@@ -138,10 +128,6 @@ function getDefaultFacebookFormat(mediaUrls: string[]) {
   return mediaUrls.length === 1 && /\.mp4(?:[?#]|$)/i.test(mediaUrls[0])
     ? 'video'
     : 'feed';
-}
-
-function getDeviceTimeZone() {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
 }
 
 function dateInputValue(date: Date) {
@@ -337,13 +323,14 @@ function PostModalContent({
   }
 
   const [initialDateTime] = useState(() => {
-    if (selectedPost?.scheduledFor) {
+    const planned = selectedPost?.scheduledFor ?? selectedPost?.suggestedFor;
+    if (selectedPost && planned) {
       const zone =
         typeof selectedPost.timeZone === 'string' &&
         isValidTimeZone(selectedPost.timeZone)
           ? selectedPost.timeZone
           : getDeviceTimeZone();
-      return getDateTimeInputValues(selectedPost.scheduledFor, zone);
+      return getDateTimeInputValues(planned, zone);
     }
     return {
       date: dateInputValue(initialScheduledDate(selectedPost, selectedDate)),
@@ -770,6 +757,16 @@ function PostModalContent({
         ? new Date(now + 5_000).toISOString()
         : zonedDateTimeToIso(scheduledDate, time, timeZone);
 
+    // Keep a date the user chose or imported; an untouched default is not a plan.
+    const hasPlannedDate =
+      Boolean(selectedPost?.scheduledFor ?? selectedPost?.suggestedFor) ||
+      scheduledDate !== initialDateTime.date ||
+      time !== initialDateTime.time;
+    const suggestedFor =
+      asDraft && hasPlannedDate
+        ? zonedDateTimeToIso(scheduledDate, time, timeZone)
+        : null;
+
     setPendingAction(asDraft ? 'draft' : 'schedule');
     setErrorMessage('');
     try {
@@ -803,6 +800,7 @@ function PostModalContent({
         platforms: selectedPlatforms,
         destinations: normalizedDestinations,
         scheduledFor,
+        suggestedFor,
         timeZone,
         mediaUrls,
         tiktokTitle,

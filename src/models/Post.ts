@@ -29,6 +29,7 @@ export interface IPost extends Document {
   tiktokConsentAt?: Date | null;
   platforms: ('instagram' | 'tiktok' | 'youtube' | 'facebook')[];
   scheduledFor?: Date;
+  suggestedFor?: Date | null;
   timeZone?: string;
   status: 'draft' | 'pending' | 'processing' | 'published' | 'failed';
   errorLog?: string;
@@ -116,6 +117,8 @@ const PostSchema = new Schema<IPost>({
     required: true 
   }],
   scheduledFor: { type: Date },
+  // Planned date of a draft. The queue reads only scheduledFor.
+  suggestedFor: { type: Date, default: null },
   timeZone: { type: String },
   status: { 
     type: String, 
