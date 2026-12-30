@@ -111,6 +111,9 @@ button, a { touch-action: manipulation; }
   backdrop-filter: blur(18px);
 }
 .app-navigation-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.app-navigation-tools { display: flex; align-items: center; gap: 10px; }
+.install-app { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap; transition: background .18s; }
+.install-app:hover { background: var(--raised); }
 .brand-lockup { display: flex; align-items: center; gap: 20px; }
 .brand-lockup > a { display: inline-flex; }
 .brand-family { padding-left: 20px; border-left: 1px solid var(--line); color: var(--muted); font-size: 10px; letter-spacing: .04em; }
@@ -220,7 +223,7 @@ button, a { touch-action: manipulation; }
   .app-navigation nav a { padding-inline: 10px; }
   .app-navigation nav svg { display: none; }
   .brand-logo-img { height: 32px; }
-  .brand-family { display: none; }
+  .brand-family, .install-app span { display: none; }
   .theme-switch button { padding-inline: 8px; }
   .studio-layout > section { padding: 18px; }
   .public-info { width: calc(100% - 32px); margin-block: 24px; }

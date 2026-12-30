@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarCheck, CircleAlert, CircleCheck, FileSpreadsheet, FileUp, Film, ImageIcon, LoaderCircle, Save, X } from 'lucide-react';
+import { CalendarCheck, CircleAlert, CircleCheck, FileSpreadsheet, FileUp, Film, ImageIcon, ListPlus, LoaderCircle, Save, Sparkles, X } from 'lucide-react';
+import { nextQueueSlotsAction } from '@/src/app/actions/automationActions';
 import { createScheduledPost } from '@/src/app/actions/postActions';
 import { uploadMediaFiles } from '@/src/app/actions/uploadActions';
 import { platformDetails } from './CalendarBadges';
@@ -10,15 +11,17 @@ import {
   buildImportRows, importFileIssue, mediaTypeOf, readSheetEntries, schedulingIssues, toPostInput,
   type ImportAccount, type ImportFile, type ImportFormat, type ImportRow, type SheetEntry,
 } from '@/src/libs/batchImport';
-import { COMMON_TIME_ZONES, getDateTimeInputValues, getDeviceTimeZone } from '@/src/libs/timeZones';
+import { requestCaption } from '@/src/libs/captionClient';
+import { COMMON_TIME_ZONES, getDateTimeInputValues, getDeviceTimeZone, zonedDateTimeToIso } from '@/src/libs/timeZones';
 import { decodeCsv, parseCsvRows, readXlsxRows } from '@/src/libs/xlsxReader';
 import { SOCIAL_PLATFORMS, type SocialPlatform } from '@/src/types/post';
 
 type LocalFile = ImportFile & { file: File; previewUrl: string };
-type RowState = { step: 'saving' | 'draft' | 'scheduled' } | { step: 'error'; message: string };
-type Edit = Partial<Pick<ImportRow, 'date' | 'time' | 'platforms' | 'format' | 'caption' | 'captionFromName'>>;
+type RowState = { step: 'saving' | 'writing' | 'draft' | 'scheduled' } | { step: 'error'; message: string };
+type Edit = Partial<Pick<ImportRow, 'date' | 'time' | 'platforms' | 'format' | 'caption' | 'captionFromName' | 'youtubeTitle'>> & { byAi?: boolean };
 
 const MAX_BATCH_FILES = 200;
+const PARALLEL_CAPTIONS = 3;
 const MAX_SHEET_BYTES = 5 * 1024 * 1024;
 const FORMAT_LABELS: Record<ImportFormat, string> = { feed: 'Feed', carousel: 'Carrossel', reel: 'Reel', story: 'Story' };
 const TEMPLATE = [
@@ -58,9 +61,11 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
   const [time, setTime] = useState('12:00');
   const [timeZone, setTimeZone] = useState(getDeviceTimeZone);
   const [now, setNow] = useState(() => Date.now());
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState({ text: '', automation: false });
+  const say = (text: string, automation = false) => setNotice({ text, automation });
   const [isReading, setIsReading] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [isPlanning, setIsPlanning] = useState(false);
+  const [progress, setProgress] = useState<{ action: 'Salvando' | 'Escrevendo a legenda'; done: number; total: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(0);
@@ -99,6 +104,7 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
         // A carousel that gains a photo after being saved is a different post.
         id: `${row.key}|${row.fileIds.join(',')}`,
         row: edited,
+        byAi: Boolean(change?.byAi),
         members,
         blocked: importFileIssue(members) ?? (!members.length && !edited.caption.trim() && !edited.platforms.length ? 'Linha sem arquivo e sem legenda.' : null),
         issues: schedulingIssues(edited, members, { timeZone, now, accountIds }),
@@ -108,6 +114,8 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
 
   const isSaved = (item: Item) => ['draft', 'scheduled'].includes(states[item.id]?.step ?? '');
   const open = rows.filter((item) => !isSaved(item));
+  const undated = open.filter((item) => !item.blocked && !item.row.date);
+  const uncaptioned = open.filter((item) => !item.blocked && (item.row.captionFromName || !item.row.caption.trim()) && item.row.format !== 'story');
   const ready = open.filter((item) => !item.blocked && !item.issues.length);
   const savable = open.filter((item) => !item.blocked);
   const drafted = Object.values(states).filter(({ step }) => step === 'draft').length;
@@ -115,7 +123,7 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
 
   async function addFiles(list: FileList | null) {
     if (!list?.length || isBusy || isReading) return;
-    setNotice('');
+    say('');
     const incoming = [...list];
     const sheets = incoming.filter((file) => /\.(xlsx|csv)$/i.test(file.name));
     const media = incoming.filter((file) => !/\.(xlsx|xls|csv)$/i.test(file.name));
@@ -158,7 +166,7 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
         setIsReading(false);
       }
     }
-    setNotice(messages.join(' '));
+    say(messages.join(' '));
   }
 
   function edit({ id, row: { key } }: Item, change: Edit) {
@@ -174,7 +182,7 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
     previews.current.forEach((url) => URL.revokeObjectURL(url));
     previews.current.clear();
     uploaded.current.clear();
-    setFiles([]); setSheet(null); setEdits({}); setRemoved(new Set()); setSeparated(new Set()); setStates({}); setNotice('');
+    setFiles([]); setSheet(null); setEdits({}); setRemoved(new Set()); setSeparated(new Set()); setStates({}); say('');
   }
 
   async function saveRow({ row, members }: Item, schedule: boolean): Promise<RowState> {
@@ -200,8 +208,8 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
   async function saveAll(items: Item[], schedule: boolean) {
     if (isBusy || !items.length) return;
     stopRequested.current = false;
-    setNotice('');
-    setProgress({ done: 0, total: items.length });
+    say('');
+    setProgress({ action: 'Salvando', done: 0, total: items.length });
     let failures = 0;
     for (const [index, item] of items.entries()) {
       if (stopRequested.current) break;
@@ -209,10 +217,63 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
       const state = await saveRow(item, schedule);
       if (state.step === 'error') failures++;
       setStates((current) => ({ ...current, [item.id]: state }));
-      setProgress({ done: index + 1, total: items.length });
+      setProgress({ action: 'Salvando', done: index + 1, total: items.length });
     }
     setProgress(null);
-    if (failures) setNotice(`${plural(failures, 'publicação não foi salva', 'publicações não foram salvas')}. O motivo está em cada linha.`);
+    if (failures) say(`${plural(failures, 'publicação não foi salva', 'publicações não foram salvas')}. O motivo está em cada linha.`);
+  }
+
+  async function fillFromQueue() {
+    if (isBusy || isPlanning) return;
+    say('');
+    setIsPlanning(true);
+    try {
+      const alsoTaken = open.flatMap(({ row }) => (row.date && zonedDateTimeToIso(row.date, row.time, timeZone)) || []);
+      const result = await nextQueueSlotsAction(undated.length, alsoTaken);
+      if (!result.success) return say(result.error, true);
+      result.slots.forEach((iso, index) => edit(undated[index], getDateTimeInputValues(iso, timeZone)));
+      if (result.slots.length < undated.length) say(`A fila só tinha ${plural(result.slots.length, 'horário livre', 'horários livres')} nos próximos 12 meses.`, true);
+    } catch {
+      say('Não foi possível consultar a fila. Confira a conexão e tente de novo.');
+    } finally {
+      setIsPlanning(false);
+    }
+  }
+
+  async function writeCaptions(items: Item[]) {
+    if (isBusy || !items.length) return;
+    stopRequested.current = false;
+    say('');
+    const total = items.length;
+    setProgress({ action: 'Escrevendo a legenda', done: 0, total });
+    const waiting = [...items];
+    let done = 0;
+    let halted = false;
+    const work = async () => {
+      for (let item = waiting.shift(); item && !stopRequested.current && !halted; item = waiting.shift()) {
+        const { id, row, members } = item;
+        setStates((current) => ({ ...current, [id]: { step: 'writing' } }));
+        const result = await requestCaption({
+          platforms: row.platforms,
+          format: row.format ?? undefined,
+          theme: (row.captionFromName ? row.caption : row.youtubeTitle).slice(0, 300),
+          text: row.captionFromName ? '' : row.caption,
+        }, members.map((file) => ({ url: file.previewUrl, isVideo: mediaTypeOf(file.name, file.type).startsWith('video/') })));
+        if (result.success) {
+          edit(item, { caption: result.caption, captionFromName: false, byAi: true, ...(row.youtubeTitle ? {} : { youtubeTitle: result.youtubeTitle }) });
+          setStates((current) => Object.fromEntries(Object.entries(current).filter(([name]) => name !== id)));
+        } else {
+          setStates((current) => ({ ...current, [id]: { step: 'error', message: result.error } }));
+          if (result.stop && !halted) {
+            halted = true;
+            say(result.error, true);
+          }
+        }
+        setProgress({ action: 'Escrevendo a legenda', done: ++done, total });
+      }
+    };
+    await Promise.all(Array.from({ length: PARALLEL_CAPTIONS }, work));
+    setProgress(null);
   }
 
   const started = files.length > 0 || sheet !== null;
@@ -245,7 +306,7 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
       <button type="button" className="dashboard-link" onClick={downloadTemplate}><FileSpreadsheet size={15} aria-hidden="true"/>Baixar planilha modelo</button>
     </section>
 
-    <p role="status" className={notice ? 'rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-warning' : 'sr-only'}>{notice}</p>
+    <p role="status" className={notice.text ? 'rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-warning' : 'sr-only'}>{notice.text}{notice.automation && <> <Link href="/settings/automation" target="_blank" className="font-semibold underline">Abrir Automação</Link></>}</p>
 
     {started && <section className="dashboard-panel" aria-labelledby="import-defaults">
       <h2 id="import-defaults" className="text-sm font-semibold">Quando o arquivo não diz</h2>
@@ -269,11 +330,11 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
       <div className="sticky bottom-0 z-10 order-last mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 md:bottom-auto md:top-[125px] md:order-none md:mb-3 md:mt-0">
         <div>
           <h2 id="import-review" className="text-sm font-semibold">{plural(rows.length, 'publicação', 'publicações')}</h2>
-          <p className="mt-0.5 text-xs text-muted" aria-live="polite">{progress ? `Salvando ${Math.min(progress.done + 1, progress.total)} de ${progress.total}…`
+          <p className="mt-0.5 text-xs text-muted" aria-live="polite">{progress ? `${progress.action} ${Math.min(progress.done + 1, progress.total)} de ${progress.total}…`
             : [`${plural(ready.length, 'pronta', 'prontas')}`, `${plural(open.length - ready.length, 'para revisar', 'para revisar')}`, scheduled && `${plural(scheduled, needsApproval ? 'enviada' : 'agendada', needsApproval ? 'enviadas' : 'agendadas')}`, drafted && `${plural(drafted, 'rascunho salvo', 'rascunhos salvos')}`].filter(Boolean).join(' · ')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isBusy ? <button type="button" className="dashboard-link px-3" onClick={() => { stopRequested.current = true; }}>Parar depois desta</button> : <>
+          {isBusy ? <button type="button" className="dashboard-link px-3" onClick={() => { stopRequested.current = true; }}>{progress.action === 'Salvando' ? 'Parar depois desta' : 'Parar'}</button> : <>
             {drafted + scheduled > 0 && <><Link href="/calendar" className="dashboard-link px-3">Ver no calendário</Link><button type="button" className={open.length ? 'dashboard-link px-3' : 'button-primary'} onClick={reset}>Nova importação</button></>}
             {savable.length > 0 && <button type="button" className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line px-4 text-[13px] font-semibold text-heading transition hover:bg-raised" onClick={() => void saveAll(savable, false)}><Save size={15} aria-hidden="true"/>Salvar {savable.length} como rascunho</button>}
             {open.length > 0 && <button type="button" className="button-primary" disabled={!ready.length} onClick={() => void saveAll(ready, true)}><CalendarCheck size={16} aria-hidden="true"/>{scheduleLabel}{ready.length > 0 && ` (${ready.length})`}</button>}
@@ -281,9 +342,17 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
         </div>
       </div>
 
+      {(undated.length > 0 || uncaptioned.length > 0) && <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+        {undated.length > 0 && <button type="button" className="dashboard-link disabled:opacity-60" disabled={isBusy || isPlanning} onClick={() => void fillFromQueue()}>
+          {isPlanning ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true"/> : <ListPlus size={15} aria-hidden="true"/>}Preencher {plural(undated.length, 'data', 'datas')} com a fila</button>}
+        {uncaptioned.length > 0 && <button type="button" className="dashboard-link disabled:opacity-60" disabled={isBusy} onClick={() => void writeCaptions(uncaptioned)}>
+          <Sparkles size={15} aria-hidden="true"/>Escrever {plural(uncaptioned.length, 'legenda', 'legendas')} com IA</button>}
+      </div>}
+
       <ul className="space-y-3">{rows.map((item) => <ReviewRow key={item.row.key} item={item} state={states[item.id]} disabled={isBusy || isSaved(item)} needsApproval={needsApproval}
         isSeparated={Boolean(item.row.groupKey && separated.has(item.row.groupKey))}
         onEdit={(change) => edit(item, change)}
+        onWrite={() => void writeCaptions([item])}
         onToggleGroup={() => item.row.groupKey && setSeparated((current) => new Set(toggle([...current], item.row.groupKey!)))}
         onRemove={() => setRemoved((current) => new Set(current).add(item.row.key))}/>)}</ul>
     </section>}
@@ -300,13 +369,14 @@ function PlatformPicker({ value, onToggle, compact }: { value: SocialPlatform[];
   })}</div>;
 }
 
-function ReviewRow({ item: { row, members, blocked, issues }, state, disabled, needsApproval, isSeparated, onEdit, onToggleGroup, onRemove }: {
-  item: { row: ImportRow; members: LocalFile[]; blocked: string | null; issues: string[] };
+function ReviewRow({ item: { row, byAi, members, blocked, issues }, state, disabled, needsApproval, isSeparated, onEdit, onWrite, onToggleGroup, onRemove }: {
+  item: { row: ImportRow; byAi: boolean; members: LocalFile[]; blocked: string | null; issues: string[] };
   state?: RowState;
   disabled: boolean;
   needsApproval: boolean;
   isSeparated: boolean;
   onEdit: (change: Edit) => void;
+  onWrite: () => void;
   onToggleGroup: () => void;
   onRemove: () => void;
 }) {
@@ -328,8 +398,13 @@ function ReviewRow({ item: { row, members, blocked, issues }, state, disabled, n
           <p className="break-all text-xs text-muted">{name}{members.length > 1 && ` e mais ${members.length - 1}`}</p>
           {row.groupKey && (members.length > 1 || isSeparated) && <button type="button" className="shrink-0 text-xs text-accent hover:underline" onClick={onToggleGroup}>{isSeparated ? 'Juntar em carrossel' : 'Separar'}</button>}
         </div>
-        <textarea aria-label={`Legenda de ${name}`} rows={3} maxLength={5000} value={row.caption} placeholder="Legenda" onChange={(event) => onEdit({ caption: event.target.value, captionFromName: false })} className={`${FIELD} resize-y text-sm`}/>
-        {row.captionFromName && !saved && <button type="button" className="mt-1 text-xs text-accent hover:underline" onClick={() => onEdit({ captionFromName: false })}>Usar este texto como legenda</button>}
+        <textarea aria-label={`Legenda de ${name}`} rows={3} maxLength={5000} value={row.caption} placeholder="Legenda" onChange={(event) => onEdit({ caption: event.target.value, captionFromName: false, byAi: false })} className={`${FIELD} resize-y text-sm`}/>
+        {!saved && !blocked && <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+          <button type="button" className="inline-flex items-center gap-1.5 py-1 text-accent hover:underline" onClick={onWrite}><Sparkles size={13} aria-hidden="true"/>{row.caption.trim() && !row.captionFromName ? 'Melhorar com IA' : 'Escrever com IA'}</button>
+          {row.captionFromName && <button type="button" className="py-1 text-accent hover:underline" onClick={() => onEdit({ captionFromName: false })}>Usar este texto como legenda</button>}
+          {byAi && <span className="text-muted">Escrita pela IA. Confira antes de agendar.</span>}
+        </div>}
+        {row.platforms.includes('youtube') && row.youtubeTitle && <p className="mt-1 break-words text-xs text-muted">Título no YouTube: {row.youtubeTitle}</p>}
       </div>
       <div className="min-w-0 space-y-2">
         <div className="grid grid-cols-[1.4fr_1fr] gap-2">
@@ -345,7 +420,7 @@ function ReviewRow({ item: { row, members, blocked, issues }, state, disabled, n
     </fieldset>
     <div className="mt-3 flex items-start justify-between gap-3 border-t border-line pt-3 text-xs">
       <div className="min-w-0" role={state ? 'status' : undefined}>
-        {state?.step === 'saving' ? <p className="flex items-center gap-2 text-accent"><LoaderCircle size={14} className="animate-spin" aria-hidden="true"/>Enviando…</p>
+        {state?.step === 'saving' || state?.step === 'writing' ? <p className="flex items-center gap-2 text-accent"><LoaderCircle size={14} className="animate-spin" aria-hidden="true"/>{state.step === 'saving' ? 'Enviando…' : 'Escrevendo a legenda…'}</p>
           : saved ? <p className="flex items-center gap-2 text-positive"><CircleCheck size={14} aria-hidden="true"/>{state.step === 'draft' ? 'Rascunho salvo' : needsApproval ? 'Enviada para aprovação' : 'Agendada'}</p>
             : state?.step === 'error' ? <p className="flex gap-2 text-negative"><CircleAlert size={14} className="mt-px shrink-0" aria-hidden="true"/>{state.message}</p>
               : blocked ? <p className="flex gap-2 text-negative"><CircleAlert size={14} className="mt-px shrink-0" aria-hidden="true"/>{blocked}</p>

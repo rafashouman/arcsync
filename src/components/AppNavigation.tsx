@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
-import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, FileUp, House, Link2, ShieldCheck, Users } from 'lucide-react';
+import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, FileUp, House, Link2, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import BrandLogo from './BrandLogo';
+import InstallApp from './InstallApp';
 import ThemeToggle from './ThemeToggle';
 
 const links = [
@@ -15,6 +16,7 @@ const links = [
   { href: '/analytics', label: 'Estatísticas', Icon: ChartNoAxesCombined },
   { href: '/monitoring', label: 'Monitoramento', Icon: Activity },
   { href: '/settings/accounts', label: 'Contas sociais', Icon: Link2 },
+  { href: '/settings/automation', label: 'Automação', Icon: Sparkles },
   { href: '/settings/team', label: 'Equipe', Icon: Users },
   { href: '/settings/privacy', label: 'Privacidade', Icon: ShieldCheck },
 ];
@@ -25,7 +27,7 @@ function ActiveNavigation() { return <NavigationLinks pathname={usePathname()}/>
 export default function AppNavigation() {
   return <header className="app-navigation">
     <a className="skip-link" href="#page-content">Pular para o conteúdo</a>
-    <div className="app-navigation-top"><div className="brand-lockup"><Link href="/" aria-label="Arcsync - início"><BrandLogo /></Link><span className="brand-family">Uma criação<b>NexuSync</b></span></div><ThemeToggle /></div>
+    <div className="app-navigation-top"><div className="brand-lockup"><Link href="/" aria-label="Arcsync - início"><BrandLogo /></Link><span className="brand-family">Uma criação<b>NexuSync</b></span></div><div className="app-navigation-tools"><InstallApp /><ThemeToggle /></div></div>
     <Suspense fallback={<NavigationLinks/>}><ActiveNavigation/></Suspense>
   </header>;
 }

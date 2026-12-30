@@ -24,8 +24,13 @@ export function getDeviceTimeZone() {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
 }
 
+// Building a formatter is slow, and planning a queue asks for thousands.
+const partsFormatters = new Map<string, Intl.DateTimeFormat>();
+
 function getPartsFormatter(timeZone: string) {
-  return new Intl.DateTimeFormat('en-GB', {
+  const cached = partsFormatters.get(timeZone);
+  if (cached) return cached;
+  const formatter = new Intl.DateTimeFormat('en-GB', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
@@ -35,6 +40,8 @@ function getPartsFormatter(timeZone: string) {
     second: '2-digit',
     hourCycle: 'h23',
   });
+  partsFormatters.set(timeZone, formatter);
+  return formatter;
 }
 
 export function isValidTimeZone(value: unknown): value is string {
