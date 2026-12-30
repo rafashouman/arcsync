@@ -7,6 +7,23 @@ export interface ZonedDateTimeParts {
   second: number;
 }
 
+export const COMMON_TIME_ZONES = [
+  'America/Sao_Paulo',
+  'America/Manaus',
+  'UTC',
+  'America/Mexico_City',
+  'America/New_York',
+  'America/Los_Angeles',
+  'Europe/Lisbon',
+  'Europe/London',
+  'Europe/Paris',
+  'Asia/Tokyo',
+];
+
+export function getDeviceTimeZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+}
+
 function getPartsFormatter(timeZone: string) {
   return new Intl.DateTimeFormat('en-GB', {
     timeZone,

@@ -20,12 +20,13 @@
   },
   "dependencies": {
     "lucide-react": "^1.64.0",
-    "mongodb": "^7.7.0",
-    "mongoose": "^9.11.4",
-    "next": "16.4.4",
+    "mongodb": "^7.9.1",
+    "mongoose": "^9.13.7",
+    "next": "16.4.6",
     "nodemailer": "^10.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "zustand": "^5.0.16"
   },
   "devDependencies": {
@@ -35,7 +36,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.4",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4.3.4",
     "tsx": "^4.23.15",
     "typescript": "^5"

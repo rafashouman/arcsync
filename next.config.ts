@@ -12,6 +12,8 @@ const tunnelHost =
 const nextConfig: NextConfig = {
   /* config options here */
   output: 'standalone',
+  // sharp loads its native library at run time, so tracing cannot find it.
+  outputFileTracingIncludes: { '/*': ['node_modules/@img/**/*'] },
   ...(tunnelHost ? { allowedDevOrigins: [tunnelHost] } : {}),
   experimental: {
     serverActions: {

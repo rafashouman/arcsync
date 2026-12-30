@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 import { getCurrentUser } from '@/src/libs/authSession';
 import { getWorkspaceContext } from '@/src/data/workspaces';
+import { convertToJpeg } from '@/src/libs/imageConversion';
 import { canCreateWorkspacePosts } from '@/src/libs/workspacePermissions';
 import {
   getMediaOwnerKey,
@@ -59,10 +60,17 @@ export async function uploadMediaFiles(formData: FormData) {
 
     const uploadedUrls: string[] = [];
     for (const file of files) {
-      const extension = MEDIA_TYPE_EXTENSIONS[file.type];
+      const original = Buffer.from(await file.arrayBuffer());
+      let converted: Buffer | null;
+      try {
+        converted = await convertToJpeg(original, file.type);
+      } catch (error) {
+        console.error('Erro ao converter imagem enviada:', error);
+        return { success: false, error: `Não foi possível ler a imagem "${file.name}". Exporte-a novamente e tente outra vez.` };
+      }
+      const extension = converted ? '.jpg' : MEDIA_TYPE_EXTENSIONS[file.type];
       const filename = `${randomUUID()}${extension}`;
-      const bytes = await file.arrayBuffer();
-      await writeFile(path.join(uploadDir, filename), Buffer.from(bytes), {
+      await writeFile(path.join(uploadDir, filename), converted ?? original, {
         flag: 'wx',
       });
       uploadedUrls.push(`/api/media/${ownerKey}/${filename}`);

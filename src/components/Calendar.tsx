@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import PostSummary from './PostSummary';
 import PublicationDetails from './PublicationDetails';
@@ -13,6 +14,7 @@ import {
   ChevronRight,
   Clock3,
   FileText,
+  FileUp,
   List,
   Plus,
   Search,
@@ -53,8 +55,13 @@ function getPostTimeZone(post: PostRecord) {
     : Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
+function getPlannedFor(post: PostRecord) {
+  return post.scheduledFor ?? post.suggestedFor ?? null;
+}
+
 function getPostDate(post: PostRecord) {
-  return post.scheduledFor ? new Date(post.scheduledFor) : new Date();
+  const planned = getPlannedFor(post);
+  return planned ? new Date(planned) : new Date();
 }
 
 export default function SchedulingCalendar({
@@ -162,7 +169,10 @@ export default function SchedulingCalendar({
     [visiblePosts, now],
   );
 
-  const drafts = visiblePosts.filter((post) => post.status === 'draft');
+  // Drafts with a suggested date come first, in the order they should go out.
+  const drafts = visiblePosts
+    .filter((post) => post.status === 'draft')
+    .sort((a, b) => (a.suggestedFor ?? '~').localeCompare(b.suggestedFor ?? '~'));
   const scheduledPosts = visiblePosts.filter(
     (post): post is PostRecord & { scheduledFor: string } =>
       post.status !== 'draft' && typeof post.scheduledFor === 'string',
@@ -182,7 +192,8 @@ export default function SchedulingCalendar({
   const todayKey = getDateTimeInputValues(now, Intl.DateTimeFormat().resolvedOptions().timeZone).date;
   const groups = new Map<string, PostRecord[]>();
   for (const post of view !== 'list' ? [] : allDates ? visiblePosts : monthPosts) {
-    const day = post.scheduledFor ? getDateTimeInputValues(post.scheduledFor, getPostTimeZone(post)).date : 'Sem data';
+    const planned = getPlannedFor(post);
+    const day = planned ? getDateTimeInputValues(planned, getPostTimeZone(post)).date : 'Sem data';
     const group = groups.get(day) ?? [];
     group.push(post);
     groups.set(day, group);
@@ -190,7 +201,7 @@ export default function SchedulingCalendar({
   const orderedDays = [...groups.keys()].sort();
   const renderDay = (day: string) => <section className="agenda-day" key={day}>
     <h3>{day === todayKey ? 'Hoje' : day === 'Sem data' ? day : new Date(day + 'T12:00:00').toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'})}</h3>
-    {groups.get(day)?.slice().sort((a,b) => (a.scheduledFor ?? '').localeCompare(b.scheduledFor ?? '')).map(post =>
+    {groups.get(day)?.slice().sort((a,b) => (getPlannedFor(a) ?? '').localeCompare(getPlannedFor(b) ?? '')).map(post =>
       canCreatePosts ? <button type="button" className="agenda-entry" key={post._id} onClick={() => openModal(getPostDate(post), post)}><PostSummary post={post} names={names}/></button>
         : <article className="agenda-entry" key={post._id}><PostSummary post={post} names={names}/></article>)}
   </section>;
@@ -401,6 +412,12 @@ export default function SchedulingCalendar({
                 </button>
               </div>
 
+              {canCreatePosts && (
+                <Link href="/import" className="dashboard-link px-2 text-xs">
+                  <FileUp size={15} aria-hidden="true" />
+                  Importar em lote
+                </Link>
+              )}
               {canCreatePosts && (
                 <button
                   type="button"
@@ -659,7 +676,9 @@ export default function SchedulingCalendar({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-medium text-foreground">
-                        Rascunho
+                        {post.suggestedFor
+                          ? `Sugerido: ${formatZonedDate(post.suggestedFor, getPostTimeZone(post))} · ${formatZonedTime(post.suggestedFor, getPostTimeZone(post))}`
+                          : 'Rascunho'}
                       </span>
                       <PlatformBadges platforms={post.platforms} />
                     </div>

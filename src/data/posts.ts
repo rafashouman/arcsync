@@ -35,6 +35,7 @@ function serializePost(post: {
   caption?: string;
   platforms?: PostRecord['platforms'];
   scheduledFor?: Date | string | null;
+  suggestedFor?: Date | string | null;
   timeZone?: string | null;
   mediaUrls?: string[];
   tiktokTitle?: string | null;
@@ -84,6 +85,9 @@ function serializePost(post: {
     platforms: post.platforms ?? [],
     scheduledFor: post.scheduledFor
       ? new Date(post.scheduledFor).toISOString()
+      : null,
+    suggestedFor: post.suggestedFor
+      ? new Date(post.suggestedFor).toISOString()
       : null,
     timeZone: post.timeZone ?? null,
     mediaUrls: post.mediaUrls ?? [],
