@@ -65,9 +65,12 @@ test('reads the project number from the client ID and hides the button when inco
   assert.equal(getGooglePickerConfig({}), null);
   assert.equal(getGooglePickerConfig({ GOOGLE_PICKER_CLIENT_ID: CLIENT_ID }), null);
   assert.equal(getGooglePickerConfig({ GOOGLE_PICKER_CLIENT_ID: 'wrong', GOOGLE_PICKER_API_KEY: 'key' }), null);
+  const withSecret = { GOOGLE_PICKER_CLIENT_ID: CLIENT_ID, GOOGLE_PICKER_API_KEY: 'GOCSPX-example' };
+  assert.equal(getGooglePickerConfig(withSecret), null);
   const flagged = (env) => checkEnvironmentReadiness(env).some(({ key }) => key === 'Google Drive');
   assert.equal(flagged({}), false);
   assert.equal(flagged({ GOOGLE_PICKER_API_KEY: 'key' }), true);
+  assert.equal(flagged(withSecret), true);
   assert.equal(flagged({ GOOGLE_PICKER_CLIENT_ID: CLIENT_ID, GOOGLE_PICKER_API_KEY: 'key' }), false);
 });
 

@@ -230,7 +230,7 @@ export function checkEnvironmentReadiness(
     checks.push({
       level: 'warning',
       key: 'Google Drive',
-      message: 'O botão "Importar do Drive" está oculto: preencha GOOGLE_PICKER_CLIENT_ID (termina em .apps.googleusercontent.com) e GOOGLE_PICKER_API_KEY.',
+      message: 'O botão "Importar do Drive" está oculto: preencha GOOGLE_PICKER_CLIENT_ID (termina em .apps.googleusercontent.com) e GOOGLE_PICKER_API_KEY (a chave de API, nunca a chave secreta do cliente OAuth).',
     });
   }
 

@@ -65,7 +65,8 @@ No projeto do Google Cloud:
    `GOOGLE_PICKER_CLIENT_ID`. A chave secreta dele não é usada.
 4. Crie uma chave de API restrita à Google Picker API e aos sites
    `https://seu-dominio/*` e `https://docs.google.com/*`. Ela vai em
-   `GOOGLE_PICKER_API_KEY`.
+   `GOOGLE_PICKER_API_KEY`. Ela começa com `AIza`; um valor que começa com
+   `GOCSPX-` é a chave secreta do cliente e é recusado.
 
 Os dois valores chegam ao navegador; a proteção deles são essas restrições. O
 cliente e a chave precisam ser do mesmo projeto. Com o app em modo de teste no

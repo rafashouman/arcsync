@@ -13,5 +13,6 @@ export function getGooglePickerConfig(env: NodeJS.ProcessEnv = process.env): Goo
   const clientId = env.GOOGLE_PICKER_CLIENT_ID?.trim() ?? '';
   const apiKey = env.GOOGLE_PICKER_API_KEY?.trim() ?? '';
   const appId = /^(\d+)-[\w-]+\.apps\.googleusercontent\.com$/.exec(clientId)?.[1];
-  return appId && apiKey ? { clientId, apiKey, appId } : null;
+  // The OAuth client secret is easy to paste here by mistake and must never reach the browser.
+  return appId && apiKey && !apiKey.startsWith('GOCSPX-') ? { clientId, apiKey, appId } : null;
 }
