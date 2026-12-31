@@ -13,6 +13,14 @@ const LEGACY_INSTAGRAM_LOGIN_SCOPES = [
   'instagram_business_content_publish',
 ] as const;
 
+/** Lets a connected account read other professional profiles (Business Discovery). */
+export const INSTAGRAM_INSIGHTS_SCOPE = 'instagram_manage_insights';
+
+/** Meta refuses the whole login when the app does not have a permission it asks for. */
+export function isInstagramInsightsEnabled() {
+  return process.env.INSTAGRAM_INSIGHTS_ENABLED?.trim() === 'true';
+}
+
 const DEFAULT_GRAPH_API_VERSION = 'v26.0';
 const SIXTY_DAYS_SECONDS = 60 * 24 * 60 * 60;
 
@@ -260,7 +268,7 @@ export function createInstagramAuthorizationUrl(
   if (config.configId) {
     url.searchParams.set('config_id', config.configId);
   } else {
-    url.searchParams.set('scope', FACEBOOK_LOGIN_INSTAGRAM_SCOPES.join(','));
+    url.searchParams.set('scope', [...FACEBOOK_LOGIN_INSTAGRAM_SCOPES, ...(isInstagramInsightsEnabled() ? [INSTAGRAM_INSIGHTS_SCOPE] : [])].join(','));
   }
   return url;
 }
