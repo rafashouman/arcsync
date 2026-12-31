@@ -1,4 +1,5 @@
 import path from 'path';
+import { getGooglePickerConfig } from '@/src/libs/googlePickerConfig';
 import { getSmtpConfiguration } from '@/src/libs/passwordResetConfig';
 
 export interface ReadinessCheck {
@@ -222,6 +223,14 @@ export function checkEnvironmentReadiness(
       key: 'FEEDSYNC_UPLOADS_DIR',
       message:
         `Mídias usam filesystem local (${uploadsDirectory ? 'caminho configurado' : 'uploads/ padrão'}); confirme que o diretório é um volume persistente.`,
+    });
+  }
+
+  if ((env.GOOGLE_PICKER_CLIENT_ID?.trim() || env.GOOGLE_PICKER_API_KEY?.trim()) && !getGooglePickerConfig(env)) {
+    checks.push({
+      level: 'warning',
+      key: 'Google Drive',
+      message: 'O botão "Importar do Drive" está oculto: preencha GOOGLE_PICKER_CLIENT_ID (termina em .apps.googleusercontent.com) e GOOGLE_PICKER_API_KEY.',
     });
   }
 

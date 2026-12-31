@@ -6,6 +6,7 @@ import { listPostAccounts } from '../actions/destinationActions';
 import BatchImporter from '@/src/components/BatchImporter';
 import SignOutButton from '@/src/components/SignOutButton';
 import { getCurrentUser } from '@/src/libs/authSession';
+import { getGooglePickerConfig } from '@/src/libs/googlePickerConfig';
 import { getWorkspaceContext } from '@/src/data/workspaces';
 import { canCreateWorkspacePosts, requiresPostApproval } from '@/src/libs/workspacePermissions';
 
@@ -25,7 +26,7 @@ async function ImportContent() {
       <SignOutButton email={user.email}/>
     </header>
     {canCreateWorkspacePosts(workspace.role)
-      ? <BatchImporter accounts={connections.accounts} accountsError={connections.error} needsApproval={requiresPostApproval(workspace.role)}/>
+      ? <BatchImporter accounts={connections.accounts} accountsError={connections.error} needsApproval={requiresPostApproval(workspace.role)} drive={getGooglePickerConfig()}/>
       : <p className="dashboard-panel dashboard-muted text-sm">Seu papel nesta equipe não permite criar publicações.</p>}
   </>;
 }

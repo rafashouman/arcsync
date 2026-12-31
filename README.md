@@ -48,6 +48,29 @@ imagem. Uma legenda pode levar até 50 segundos: o proxy precisa aceitar isso.
 O site também é instalável como aplicativo (`public/site.webmanifest`). Ele
 abre em janela própria e precisa de internet.
 
+## Importar do Google Drive
+
+O botão **Importar do Drive**, em `/import`, abre a janela do próprio Google
+para escolher fotos, vídeos e a planilha (.xlsx, .csv ou Planilhas Google). Ele
+usa a permissão `drive.file`, que só alcança os arquivos escolhidos. O token fica
+na memória do navegador e os arquivos são baixados direto do Google: nada disso
+passa pelo servidor. Sem as duas variáveis abaixo, o botão não aparece.
+
+No projeto do Google Cloud:
+
+1. Ative **Google Picker API** e **Google Drive API**.
+2. Em Google Auth Platform > Acesso a dados, adicione `.../auth/drive.file`.
+3. Crie um cliente OAuth **Aplicativo da Web** só para isso, com a origem
+   JavaScript `https://seu-dominio` (sem caminho). O ID vai em
+   `GOOGLE_PICKER_CLIENT_ID`. A chave secreta dele não é usada.
+4. Crie uma chave de API restrita à Google Picker API e aos sites
+   `https://seu-dominio/*` e `https://docs.google.com/*`. Ela vai em
+   `GOOGLE_PICKER_API_KEY`.
+
+Os dois valores chegam ao navegador; a proteção deles são essas restrições. O
+cliente e a chave precisam ser do mesmo projeto. Com o app em modo de teste no
+Google, só entram os e-mails cadastrados como usuários de teste.
+
 ## Executar localmente
 
 Requisitos: Docker Desktop com Docker Compose.

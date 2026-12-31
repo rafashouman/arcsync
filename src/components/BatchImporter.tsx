@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarCheck, CircleAlert, CircleCheck, FileSpreadsheet, FileUp, Film, ImageIcon, ListPlus, LoaderCircle, Save, Sparkles, X } from 'lucide-react';
+import { CalendarCheck, CircleAlert, CircleCheck, FileSpreadsheet, FileUp, Film, HardDriveDownload, ImageIcon, ListPlus, LoaderCircle, Save, Sparkles, X } from 'lucide-react';
 import { nextQueueSlotsAction } from '@/src/app/actions/automationActions';
 import { createScheduledPost } from '@/src/app/actions/postActions';
 import { uploadMediaFiles } from '@/src/app/actions/uploadActions';
@@ -12,6 +12,8 @@ import {
   type ImportAccount, type ImportFile, type ImportFormat, type ImportRow, type SheetEntry,
 } from '@/src/libs/batchImport';
 import { requestCaption } from '@/src/libs/captionClient';
+import { downloadFromDrive, pickFromDrive, type DriveDocument } from '@/src/libs/driveImport';
+import type { GooglePickerConfig } from '@/src/libs/googlePickerConfig';
 import { COMMON_TIME_ZONES, getDateTimeInputValues, getDeviceTimeZone, zonedDateTimeToIso } from '@/src/libs/timeZones';
 import { decodeCsv, parseCsvRows, readXlsxRows } from '@/src/libs/xlsxReader';
 import { SOCIAL_PLATFORMS, type SocialPlatform } from '@/src/types/post';
@@ -45,7 +47,7 @@ function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-export default function BatchImporter({ accounts, accountsError, needsApproval }: { accounts: ImportAccount[]; accountsError: string; needsApproval: boolean }) {
+export default function BatchImporter({ accounts, accountsError, needsApproval, drive }: { accounts: ImportAccount[]; accountsError: string; needsApproval: boolean; drive: GooglePickerConfig | null }) {
   const [files, setFiles] = useState<LocalFile[]>([]);
   const [sheet, setSheet] = useState<{ name: string; entries: SheetEntry[]; ignoredColumns: string[] } | null>(null);
   const [edits, setEdits] = useState<Record<string, Edit>>({});
@@ -65,21 +67,25 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
   const say = (text: string, automation = false) => setNotice({ text, automation });
   const [isReading, setIsReading] = useState(false);
   const [isPlanning, setIsPlanning] = useState(false);
-  const [progress, setProgress] = useState<{ action: 'Salvando' | 'Escrevendo a legenda'; done: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{ action: 'Salvando' | 'Escrevendo a legenda' | 'Baixando do Drive'; done: number; total: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isOpeningDrive, setIsOpeningDrive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextId = useRef(0);
   const previews = useRef(new Set<string>());
   const uploaded = useRef(new Map<string, string[]>());
   const stopRequested = useRef(false);
+  const driveAttempt = useRef<AbortController>(null);
+  const receiveFromDrive = useRef<(documents: DriveDocument[], signal: AbortSignal) => Promise<void>>(null);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 30_000);
     const urls = previews.current;
-    return () => { clearInterval(interval); urls.forEach((url) => URL.revokeObjectURL(url)); urls.clear(); };
+    return () => { clearInterval(interval); driveAttempt.current?.abort(); urls.forEach((url) => URL.revokeObjectURL(url)); urls.clear(); };
   }, []);
 
   const isBusy = progress !== null;
+  const isDownloading = progress?.action === 'Baixando do Drive';
   useEffect(() => {
     if (!isBusy) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -124,10 +130,12 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
   async function addFiles(list: FileList | null) {
     if (!list?.length || isBusy || isReading) return;
     say('');
-    const incoming = [...list];
+    await takeFiles([...list], []);
+  }
+
+  async function takeFiles(incoming: File[], messages: string[]) {
     const sheets = incoming.filter((file) => /\.(xlsx|csv)$/i.test(file.name));
     const media = incoming.filter((file) => !/\.(xlsx|xls|csv)$/i.test(file.name));
-    const messages: string[] = [];
 
     const known = new Set(files.map(({ file }) => `${file.name}|${file.size}|${file.lastModified}`));
     const fresh = media.filter((file) => !known.has(`${file.name}|${file.size}|${file.lastModified}`));
@@ -168,6 +176,36 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
     }
     say(messages.join(' '));
   }
+
+  async function openDrive() {
+    if (!drive) return;
+    // Clicking again starts over, in case the Google window got lost behind another one.
+    driveAttempt.current?.abort();
+    const attempt = new AbortController();
+    driveAttempt.current = attempt;
+    say('');
+    setIsOpeningDrive(true);
+    try {
+      const documents = await pickFromDrive(drive, MAX_BATCH_FILES + 1, attempt.signal);
+      if (documents) await receiveFromDrive.current?.(documents, attempt.signal);
+    } catch (error) {
+      if (!attempt.signal.aborted) say(error instanceof Error ? error.message : 'Não foi possível abrir o Google Drive.');
+    } finally {
+      if (driveAttempt.current === attempt) setIsOpeningDrive(false);
+    }
+  }
+
+  // Choosing files can take minutes, so the import continues with the list as it is by then.
+  useEffect(() => {
+    receiveFromDrive.current = async (documents, signal) => {
+      if (isBusy || isReading) return say('Espere a tarefa atual terminar e escolha os arquivos do Drive de novo.');
+      const total = documents.length;
+      setProgress({ action: 'Baixando do Drive', done: 0, total });
+      const { files: received, messages } = await downloadFromDrive(documents, signal, (done) => setProgress({ action: 'Baixando do Drive', done, total }));
+      setProgress(null);
+      await takeFiles(received, messages);
+    };
+  });
 
   function edit({ id, row: { key } }: Item, change: Edit) {
     setEdits((current) => ({ ...current, [key]: { ...current[key], ...change } }));
@@ -291,6 +329,14 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
         <span className="text-sm font-semibold text-heading">{started ? 'Adicionar mais arquivos ou trocar a planilha' : 'Arraste fotos, vídeos e a planilha para cá'}</span>
         <span className="text-xs text-muted">JPG, PNG, WEBP, GIF, MP4, MOV, WEBM · planilha .xlsx ou .csv (opcional) · até 95 MB por publicação</span>
       </button>
+      {drive && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <button type="button" disabled={isBusy || isReading} onClick={() => void openDrive()}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line px-4 text-[13px] font-semibold text-heading transition hover:bg-raised disabled:opacity-60">
+          {isOpeningDrive ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true"/> : <HardDriveDownload size={16} aria-hidden="true"/>}
+          {isDownloading ? `Baixando ${Math.min(progress.done + 1, progress.total)} de ${progress.total}…` : isOpeningDrive ? 'Abrindo o Google Drive…' : 'Importar do Drive'}</button>
+        {isDownloading && !rows.length ? <button type="button" className="dashboard-link px-3" onClick={() => driveAttempt.current?.abort()}>Parar</button>
+          : <span className="text-xs text-muted">O Arcsync só acessa os arquivos que você escolher.</span>}
+      </div>}
       {sheet && <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted"><FileSpreadsheet size={15} className="text-accent" aria-hidden="true"/>
         <span className="break-all">{sheet.name} · {plural(sheet.entries.length, 'linha', 'linhas')}{sheet.ignoredColumns.length > 0 && ` · colunas não usadas: ${sheet.ignoredColumns.join(', ')}`}</span></p>}
       {accountsError && <p className="mt-3 text-xs text-warning">{accountsError}</p>}
@@ -334,7 +380,7 @@ export default function BatchImporter({ accounts, accountsError, needsApproval }
             : [`${plural(ready.length, 'pronta', 'prontas')}`, `${plural(open.length - ready.length, 'para revisar', 'para revisar')}`, scheduled && `${plural(scheduled, needsApproval ? 'enviada' : 'agendada', needsApproval ? 'enviadas' : 'agendadas')}`, drafted && `${plural(drafted, 'rascunho salvo', 'rascunhos salvos')}`].filter(Boolean).join(' · ')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isBusy ? <button type="button" className="dashboard-link px-3" onClick={() => { stopRequested.current = true; }}>{progress.action === 'Salvando' ? 'Parar depois desta' : 'Parar'}</button> : <>
+          {isBusy ? <button type="button" className="dashboard-link px-3" onClick={() => { stopRequested.current = true; if (progress.action === 'Baixando do Drive') driveAttempt.current?.abort(); }}>{progress.action === 'Salvando' ? 'Parar depois desta' : 'Parar'}</button> : <>
             {drafted + scheduled > 0 && <><Link href="/calendar" className="dashboard-link px-3">Ver no calendário</Link><button type="button" className={open.length ? 'dashboard-link px-3' : 'button-primary'} onClick={reset}>Nova importação</button></>}
             {savable.length > 0 && <button type="button" className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-line px-4 text-[13px] font-semibold text-heading transition hover:bg-raised" onClick={() => void saveAll(savable, false)}><Save size={15} aria-hidden="true"/>Salvar {savable.length} como rascunho</button>}
             {open.length > 0 && <button type="button" className="button-primary" disabled={!ready.length} onClick={() => void saveAll(ready, true)}><CalendarCheck size={16} aria-hidden="true"/>{scheduleLabel}{ready.length > 0 && ` (${ready.length})`}</button>}
