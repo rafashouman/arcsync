@@ -48,6 +48,29 @@ imagem. Uma legenda pode levar até 50 segundos: o proxy precisa aceitar isso.
 O site também é instalável como aplicativo (`public/site.webmanifest`). Ele
 abre em janela própria e precisa de internet.
 
+## Concorrentes
+
+A página **Concorrentes** (`/competitors`) mostra números públicos de outros
+perfis, até 10 por rede. Só a última consulta fica guardada (coleção
+`competitorsnapshots`, apagada após 29 dias) e cada perfil é consultado no máximo
+a cada 6 horas.
+
+- **Instagram:** usa o Business Discovery, que só existe no login pelo Facebook
+  (`INSTAGRAM_LOGIN_MODE` diferente de `instagram`) e só lê perfis comerciais ou
+  de criador, pelo @ exato. Adicione a permissão `instagram_manage_insights` ao
+  app da Meta, defina `INSTAGRAM_INSIGHTS_ENABLED=true` e reconecte a conta. Com
+  `INSTAGRAM_CONFIG_ID`, inclua a permissão também naquela configuração. Sem a
+  permissão no app, a Meta recusa todo o login: por isso a variável começa
+  desligada. Contas com papel no app já funcionam; clientes dependem da análise do
+  app (Advanced Access) e da verificação da empresa.
+- **YouTube:** usa a conexão existente. As
+  [regras do YouTube](https://developers.google.com/youtube/terms/developer-policies-guide)
+  proíbem métricas calculadas e histórico sem aprovação, então a página mostra só
+  os números originais. A busca de canais tem 100 pedidos por dia para todo o
+  Arcsync; cada workspace pode usar 10.
+- **TikTok e Facebook:** ficam de fora. O TikTok não oferece esses dados a apps
+  comerciais e o Facebook exige uma aprovação separada.
+
 ## Importar do Google Drive
 
 O botão **Importar do Drive**, em `/import`, abre a janela do próprio Google

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
-import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, FileUp, House, Link2, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, FileUp, House, Link2, Radar, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import InstallApp from './InstallApp';
 import ThemeToggle from './ThemeToggle';
@@ -14,6 +14,7 @@ const links = [
   { href: '/import', label: 'Importar', Icon: FileUp },
   { href: '/approvals', label: 'Aprovações', Icon: CircleCheck },
   { href: '/analytics', label: 'Estatísticas', Icon: ChartNoAxesCombined },
+  { href: '/competitors', label: 'Concorrentes', Icon: Radar },
   { href: '/monitoring', label: 'Monitoramento', Icon: Activity },
   { href: '/settings/accounts', label: 'Contas sociais', Icon: Link2 },
   { href: '/settings/automation', label: 'Automação', Icon: Sparkles },
