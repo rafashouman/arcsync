@@ -243,6 +243,30 @@ button, a { touch-action: manipulation; }
 .studio-layout > section > * + * { margin-top: 16px; }
 .studio-layout > section > h3 { display: flex; align-items: center; gap: 9px; font-size: 14px; }
 .studio-layout > section > h3 > svg { color: var(--accent); }
+.studio-label { color: var(--foreground); font-size: 14px; font-weight: 600; }
+.studio-layout :is(select, input:not([type="checkbox"], [type="file"])) { min-height: 40px; font-size: 14px; }
+.studio-layout input[type="checkbox"] { flex: none; width: 18px; height: 18px; }
+.studio-layout [aria-invalid="true"] { border-color: var(--negative); }
+.studio-save-status { display: flex; align-items: center; gap: 5px; min-height: 18px; color: var(--muted); font-size: 12px; }
+.studio-issues { display: grid; gap: 6px; margin-top: 10px; color: var(--negative); font-size: 13px; line-height: 1.4; }
+.studio-issues li { display: flex; gap: 8px; }
+.studio-issues svg { flex: none; margin-top: 2px; }
+.studio-footer { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 28px; border-top: 1px solid var(--line); background: var(--raised); }
+.studio-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.studio-footer-main > button { font-size: 13px; }
+.studio-missing { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; color: var(--negative); font-size: 13px; font-weight: 600; }
+.studio-button { min-height: 44px; padding: 0 18px; border: 1px solid var(--control-line); border-radius: 10px; color: var(--foreground); font-size: 14px; font-weight: 600; transition: background .15s; }
+.studio-button:hover { background: var(--raised); }
+.studio-button-danger { color: var(--negative); }
+.studio-confirm { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: #05070cb3; }
+.studio-confirm > div { width: min(460px, 100%); max-height: 100%; overflow-y: auto; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.studio-confirm h3 { color: var(--heading); font-size: 18px; font-weight: 650; }
+.studio-confirm-text { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.studio-confirm-text ul { margin-block: 12px; border-block: 1px solid var(--line); }
+.studio-confirm-text li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-block: 10px; color: var(--foreground); }
+.studio-confirm-text li + li { border-top: 1px solid var(--line); }
+.studio-confirm-text strong { margin-left: auto; font-weight: 600; }
+.studio-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .social-preview { --muted: #536176; --foreground: #263448; --heading: #101b2e; color-scheme: light; }
 .auth-panel { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 24px 80px #00000016; }
 .public-info { width: calc(100% - 48px); max-width: 860px; margin: 40px auto; padding: clamp(24px, 4vw, 48px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
@@ -273,6 +297,16 @@ button, a { touch-action: manipulation; }
   .brand-family { display: none; }
   .theme-switch button { padding-inline: 8px; }
   .studio-layout > section { padding: 18px; }
+  /* iOS zooms into fields below 16px. */
+  .studio-layout :is(select, textarea, input:not([type="checkbox"], [type="file"])) { font-size: 16px; }
+  .studio-summary { display: none; }
+  .studio-footer { gap: 8px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); }
+  .studio-footer > div:empty { display: none; }
+  .studio-footer > .studio-footer-main { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .studio-footer-main > button { height: 44px; padding-inline: 8px; }
+  .studio-save { grid-column: 1 / -1; }
+  /* Closing already keeps the draft; the space is worth more to the text. */
+  .studio-save[data-autosaves] { display: none; }
   .public-info { width: calc(100% - 32px); margin-block: 24px; }
 }
 @media (max-width: 380px) { .theme-switch button { min-width: 36px; justify-content: center; padding-inline: 7px; gap: 0; font-size: 0; } }

@@ -188,6 +188,42 @@ export async function updateScheduledPost(
   }
 }
 
+type AutosaveResult =
+  | { success: true; id: string }
+  | { success: false; error: string; retry: boolean; closed: boolean };
+
+/**
+ * Stores the editor while the user types. It never touches a post that left the
+ * draft state, and does not revalidate: the editor refreshes the page when it closes.
+ */
+export async function autosaveDraft(id: string | null, input: unknown): Promise<AutosaveResult> {
+  const fail = (error: string, { retry = false, closed = false } = {}): AutosaveResult => ({ success: false, error, retry, closed });
+  const user = await getCurrentUser();
+  if (!user) return fail('Sua sessão expirou. Entre novamente em outra aba para não perder o texto.', { retry: true });
+  if (id !== null && (typeof id !== 'string' || !id.trim())) return fail('Identificador de rascunho inválido.');
+  try {
+    const workspace = await getWorkspaceContext(user.uid, user.email);
+    if (!canCreateWorkspacePosts(workspace.role)) return fail('Seu papel não permite salvar publicações.', { closed: true });
+    const source = id ? await getPostForWorkspace(workspace.workspaceId, id) : null;
+    const gone = 'Este rascunho foi agendado ou excluído em outro lugar. Copie o texto e abra a publicação de novo.';
+    if (id && source?.status !== 'draft') return fail(gone, { closed: true });
+    const data = validatePostInput(input, getMediaOwnerKey(workspace.workspaceId), true, Date.now(),
+      source ? [...source.mediaUrls, ...(source.destinations ?? []).flatMap((d) => d.mediaUrls ?? [])] : []);
+    if (typeof data === 'string') return fail(data);
+    if (data.destinations?.some((d) => d.accountId)) {
+      const { accounts } = await listPostAccounts();
+      if (data.destinations.some((d) => d.accountId && !accounts.some((a) => a.id === d.accountId && a.platform === d.platform))) return fail('Conta de destino indisponível nesta equipe.');
+    }
+    const post = id
+      ? await updatePostForWorkspace(workspace.workspaceId, id, user.uid, data, 'draft', 'not_required', { autosave: true })
+      : await createPostForWorkspace(workspace.workspaceId, user.uid, data, 'draft');
+    return post ? { success: true, id: post._id } : fail(gone, { closed: true });
+  } catch (error) {
+    console.error('Erro ao salvar rascunho automaticamente:', error);
+    return fail('Não foi possível salvar o rascunho. Tentaremos de novo.', { retry: true });
+  }
+}
+
 export async function duplicatePostAsDraft(
   id: string,
   preferredTimeZone: unknown,

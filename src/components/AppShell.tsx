@@ -120,7 +120,7 @@ function Workspace({ account, signedIn, pathname }: { account: ShellAccount | nu
 
   const closeSheet = () => sheet.current?.close();
   const closeAccountMenu = () => accountMenu.current?.hidePopover();
-  const create = () => { closeSheet(); openModal(new Date()); };
+  const create = () => { closeSheet(); openModal(null); };
   const showTip = (target: EventTarget) => {
     const item = (target as Element).closest<HTMLElement>('[data-tip]');
     if (!item) return setTip(null);
