@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import ApprovalQueue from '@/src/components/ApprovalQueue';
-import SignOutButton from '@/src/components/SignOutButton';
+import PageHeader from '@/src/components/PageHeader';
 import { listPendingApprovalPosts } from '@/src/data/posts';
 import { getWorkspaceContext } from '@/src/data/workspaces';
 import { getCurrentUser } from '@/src/libs/authSession';
@@ -23,24 +21,9 @@ async function ApprovalsContent() {
   const posts = await listPendingApprovalPosts(workspace.workspaceId);
 
   return (
-    <main className="min-h-screen px-4 py-6 text-foreground sm:px-7 sm:py-9">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8 flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-heading">
-            <ArrowLeft size={16} />
-            Voltar ao início
-          </Link>
-          <SignOutButton email={user.email} />
-        </header>
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-warning">
-            {workspace.workspaceName}
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold text-heading">Aprovações</h1>
-          <p className="mt-2 text-sm text-muted">
-            Posts de editores não são publicados até a aprovação. Rejeições exigem um comentário.
-          </p>
-        </div>
+    <main className="page-shell min-h-screen">
+      <div className="max-w-4xl">
+        <PageHeader title="Aprovações" description="Posts de editores não são publicados até a aprovação. Rejeições exigem um comentário."/>
         <ApprovalQueue posts={posts} />
       </div>
     </main>

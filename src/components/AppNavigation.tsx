@@ -1,34 +1,40 @@
-'use client';
-
-import Link from 'next/link';
 import { Suspense } from 'react';
-import { usePathname } from 'next/navigation';
-import { Activity, CalendarDays, ChartNoAxesCombined, CircleCheck, FileUp, House, Link2, Radar, ShieldCheck, Sparkles, Users } from 'lucide-react';
-import BrandLogo from './BrandLogo';
-import InstallApp from './InstallApp';
-import ThemeToggle from './ThemeToggle';
+import AppShell, { type ShellAccount } from './AppShell';
+import { countPostsNeedingAction } from '@/src/data/posts';
+import { getWorkspaceContext, listWorkspaceMemberships } from '@/src/data/workspaces';
+import { getCurrentUser } from '@/src/libs/authSession';
+import { canCreateWorkspacePosts, canReviewWorkspacePosts } from '@/src/libs/workspacePermissions';
 
-const links = [
-  { href: '/', label: 'Início', Icon: House },
-  { href: '/calendar', label: 'Calendário', Icon: CalendarDays },
-  { href: '/import', label: 'Importar', Icon: FileUp },
-  { href: '/approvals', label: 'Aprovações', Icon: CircleCheck },
-  { href: '/analytics', label: 'Estatísticas', Icon: ChartNoAxesCombined },
-  { href: '/competitors', label: 'Concorrentes', Icon: Radar },
-  { href: '/monitoring', label: 'Monitoramento', Icon: Activity },
-  { href: '/settings/accounts', label: 'Contas sociais', Icon: Link2 },
-  { href: '/settings/automation', label: 'Automação', Icon: Sparkles },
-  { href: '/settings/team', label: 'Equipe', Icon: Users },
-  { href: '/settings/privacy', label: 'Privacidade', Icon: ShieldCheck },
-];
-function NavigationLinks({ pathname }: { pathname?: string }) {
-  return <nav aria-label="Navegação principal">{links.map(({ href, label, Icon }) => <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}><Icon size={14} aria-hidden="true" />{label}</Link>)}</nav>;
+async function loadAccount(user: { uid: string; email: string }): Promise<ShellAccount | null> {
+  try {
+    const workspace = await getWorkspaceContext(user.uid, user.email);
+    const [memberships, counts] = await Promise.all([
+      listWorkspaceMemberships(user.uid, workspace.workspaceId),
+      countPostsNeedingAction(workspace.workspaceId),
+    ]);
+    return {
+      email: user.email,
+      workspaceName: workspace.workspaceName,
+      workspaces: memberships.map(({ workspaceId, workspaceName, active }) => ({ id: workspaceId, name: workspaceName, active })),
+      canCreate: canCreateWorkspacePosts(workspace.role),
+      canReview: canReviewWorkspacePosts(workspace.role),
+      ...counts,
+    };
+  } catch (error) {
+    // The page reports its own failure; the menu must stay usable around it.
+    console.error('Erro ao carregar o menu:', error);
+    return null;
+  }
 }
-function ActiveNavigation() { return <NavigationLinks pathname={usePathname()}/>; }
+
+async function AccountShell() {
+  const user = await getCurrentUser();
+  return <AppShell account={user ? await loadAccount(user) : null} signedIn={Boolean(user)}/>;
+}
+
 export default function AppNavigation() {
-  return <header className="app-navigation">
-    <a className="skip-link" href="#page-content">Pular para o conteúdo</a>
-    <div className="app-navigation-top"><div className="brand-lockup"><Link href="/" aria-label="Arcsync - início"><BrandLogo /></Link><span className="brand-family">Uma criação<b>NexuSync</b></span></div><div className="app-navigation-tools"><InstallApp /><ThemeToggle /></div></div>
-    <Suspense fallback={<NavigationLinks/>}><ActiveNavigation/></Suspense>
-  </header>;
+  // The outer boundary covers routes whose pathname is only known at request time.
+  return <Suspense fallback={null}>
+    <Suspense fallback={<AppShell account={null}/>}><AccountShell/></Suspense>
+  </Suspense>;
 }

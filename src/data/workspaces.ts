@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createHash } from 'crypto';
+import { cache } from 'react';
 import { connectDB } from '@/src/libs/mongodb';
 import { Account } from '@/src/models/Account';
 import { Post } from '@/src/models/Post';
@@ -32,7 +33,8 @@ function isObjectId(value: string) {
   return /^[a-f\d]{24}$/i.test(value);
 }
 
-export async function getWorkspaceContext(
+/** Cached per render: the menu and the page both need it, and the first call may create the workspace. */
+export const getWorkspaceContext = cache(async function getWorkspaceContext(
   userId: string,
   email: string,
 ): Promise<WorkspaceContext> {
@@ -129,7 +131,7 @@ export async function getWorkspaceContext(
     ownerId: workspace.ownerId,
     role: 'owner',
   };
-}
+});
 
 export async function listWorkspaceMemberships(
   userId: string,

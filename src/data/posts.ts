@@ -254,6 +254,8 @@ export async function updatePostForWorkspace(
   input: SchedulePostInput,
   status: 'draft' | 'pending' = 'pending',
   approvalStatus: NonNullable<PostRecord['approvalStatus']> = 'not_required',
+  /** Autosave only touches what is still a draft, and leaves no trace in the history. */
+  { autosave = false }: { autosave?: boolean } = {},
 ): Promise<PostRecord | null> {
   const db = await connectDB();
   if (!db) {
@@ -262,6 +264,7 @@ export async function updatePostForWorkspace(
     );
     if (
       !entry ||
+      (autosave && entry.post.status !== 'draft') ||
       entry.post.status === 'published' ||
       entry.post.status === 'processing' ||
       entry.post.publishMayHaveSucceeded ||
@@ -294,7 +297,7 @@ export async function updatePostForWorkspace(
       _id: postId,
       workspaceId,
       deletedAt:null,
-      status: { $in: ['draft', 'pending', 'failed'] },
+      status: autosave ? 'draft' : { $in: ['draft', 'pending', 'failed'] },
       publishMayHaveSucceeded: { $ne: true },
       publishStates: { $not: { $elemMatch: { state: 'published' } } },
     },
@@ -318,14 +321,14 @@ export async function updatePostForWorkspace(
         publishedMediaId: '',
         publishMayHaveSucceeded: false,
       },
-      $push: {
+      ...(autosave ? {} : { $push: {
         history: {at:new Date().toISOString(),event:'edited'},
         ...(approvalStatus === 'pending' ? {approvalHistory:{action:'requested',userId:actorId,at:new Date()}} : {}),
-      },
+      } }),
     },
     { returnDocument: 'after', runValidators: true },
   ).lean();
-  if (post) await recordPublicationEvent(workspaceId, String(post._id), 'edited');
+  if (post && !autosave) await recordPublicationEvent(workspaceId, String(post._id), 'edited');
   return post ? serializePost(post) : null;
 }
 
@@ -468,6 +471,17 @@ export async function deletePostForWorkspace(
   }, { $set:{deletedAt:new Date()}, $push:{history:{at:new Date().toISOString(),event:'deleted'}} }, {returnDocument:'after'}).lean();
   if (post) await recordPublicationEvent(workspaceId, String(post._id), 'deleted');
   return post ? serializePost(post) : null;
+}
+
+/** The two numbers shown as badges in the menu. */
+export async function countPostsNeedingAction(workspaceId: string) {
+  const db = await connectDB();
+  if (!db) return { approvals: 0, attention: 0 };
+  const [approvals, attention] = await Promise.all([
+    Post.countDocuments({ workspaceId, deletedAt: null, status: 'pending', approvalStatus: 'pending' }),
+    Post.countDocuments({ workspaceId, deletedAt: null, $or: [{ status: 'failed' }, { publishMayHaveSucceeded: true }] }),
+  ]);
+  return { approvals, attention };
 }
 
 export async function listPendingApprovalPosts(workspaceId: string) {

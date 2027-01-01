@@ -373,7 +373,7 @@ export default function BatchImporter({ accounts, accountsError, needsApproval, 
     </section>}
 
     {rows.length > 0 && <section aria-labelledby="import-review" className="flex flex-col">
-      <div className="sticky bottom-0 z-10 order-last mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 md:bottom-auto md:top-[125px] md:order-none md:mb-3 md:mt-0">
+      <div className="sticky bottom-[var(--tab-bar)] z-10 order-last mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 md:bottom-auto md:top-3 md:order-none md:mb-3 md:mt-0">
         <div>
           <h2 id="import-review" className="text-sm font-semibold">{plural(rows.length, 'publicação', 'publicações')}</h2>
           <p className="mt-0.5 text-xs text-muted" aria-live="polite">{progress ? `${progress.action} ${Math.min(progress.done + 1, progress.total)} de ${progress.total}…`

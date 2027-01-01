@@ -4,7 +4,7 @@ import { Suspense, type ReactNode } from 'react';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { CompetitorForm, RefreshCompetitors, RemoveCompetitor } from '@/src/components/CompetitorControls';
-import SignOutButton from '@/src/components/SignOutButton';
+import PageHeader from '@/src/components/PageHeader';
 import { getWorkspaceAutomation } from '@/src/data/automation';
 import { getCompetitorAccess, listCompetitors, readCompetitor, type CompetitorSummary, type Reading } from '@/src/data/competitors';
 import { getWorkspaceContext } from '@/src/data/workspaces';
@@ -162,15 +162,7 @@ async function CompetitorsContent() {
   const of = (platform: CompetitorSummary['platform']) => competitors.filter((competitor) => competitor.platform === platform);
   const loading = <p className="mt-4 text-sm text-muted">Consultando os perfis…</p>;
   return <>
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="text-xl font-semibold">Concorrentes</h1>
-        <p className="mt-0.5 text-xs text-muted">{workspace.workspaceName}</p>
-      </div>
-      <SignOutButton email={user.email}/>
-    </header>
-    <p className="mb-6 max-w-[65ch] text-sm text-muted">Acompanhe os números públicos de outros perfis.</p>
-    {canEdit && competitors.length > 0 && <div className="mb-4"><RefreshCompetitors/></div>}
+    <PageHeader title="Concorrentes" description="Acompanhe os números públicos de outros perfis.">{canEdit && competitors.length > 0 && <RefreshCompetitors/>}</PageHeader>
     <section className="mb-10" aria-labelledby="competitors-instagram">
       <h2 id="competitors-instagram" className="text-lg font-semibold">Instagram</h2>
       {access.instagram ? <Unavailable message={access.instagram}/> : <>

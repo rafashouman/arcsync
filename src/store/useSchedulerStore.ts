@@ -3,9 +3,10 @@ import type { PostRecord } from '@/src/types/post';
 
 interface SchedulerState {
   isModalOpen: boolean;
+  /** Null when the user did not choose a day. */
   selectedDate: Date | null;
   selectedPost: PostRecord | null;
-  openModal: (date: Date, post?: PostRecord) => void;
+  openModal: (date: Date | null, post?: PostRecord) => void;
   closeModal: () => void;
 }
 

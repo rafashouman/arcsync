@@ -3,6 +3,7 @@ import 'server-only';
 import { randomBytes } from 'crypto';
 import { cookies } from 'next/headers';
 import { connection } from 'next/server';
+import { cache } from 'react';
 import {
   createUserSession,
   findUserForSession,
@@ -20,13 +21,13 @@ export interface AuthenticatedUser {
   analyticsConsent?: boolean;
 }
 
-export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
+export const getCurrentUser = cache(async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   await connection();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   return findUserForSession(token);
-}
+});
 
 export async function createAuthenticatedSession(userId: string) {
   const token = randomBytes(32).toString('base64url');

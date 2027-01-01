@@ -9,5 +9,5 @@ export default function PostButton({ post, children, className }: {
   className: string;
 }) {
   const openModal = useSchedulerStore(state => state.openModal);
-  return <button type="button" className={className} onClick={() => openModal(new Date(post?.scheduledFor ?? Date.now()), post)}>{children}</button>;
+  return <button type="button" className={className} onClick={() => openModal(post?.scheduledFor ? new Date(post.scheduledFor) : null, post)}>{children}</button>;
 }

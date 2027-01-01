@@ -27,6 +27,14 @@ try {
  const stored = await data.getPostForWorkspace(workspace,post._id);
  assert.ok(stored!.history!.some(h=>h.event==='platform_result'));
  assert.ok(stored!.history!.some(h=>h.event==='waiting'));
+ const autosaved = await data.createPostForWorkspace(workspace,'test-user',{caption:'Autosave',platforms:['instagram'],scheduledFor:null,timeZone:'UTC',mediaUrls:[]},'draft');
+ const typed = {caption:'Autosave, more text',platforms:['instagram' as const],scheduledFor:null,timeZone:'UTC',mediaUrls:[]};
+ const historyBefore = autosaved.history?.length ?? 0;
+ const afterAutosave = await data.updatePostForWorkspace(workspace,autosaved._id,'test-user',typed,'draft','not_required',{autosave:true});
+ assert.equal(afterAutosave!.caption,'Autosave, more text'); assert.equal(afterAutosave!.history?.length ?? 0,historyBefore);
+ await data.updatePostForWorkspace(workspace,autosaved._id,'test-user',{...typed,scheduledFor:later},'pending');
+ assert.equal(await data.updatePostForWorkspace(workspace,autosaved._id,'test-user',typed,'draft','not_required',{autosave:true}),null);
+ assert.equal((await data.getPostForWorkspace(workspace,autosaved._id))!.status,'pending');
  const draft = await data.createPostForWorkspace(workspace,'test-user',{caption:'Delete audit',platforms:['instagram'],scheduledFor:null,timeZone:'UTC',mediaUrls:[]},'draft');
  assert.ok(await data.deletePostForWorkspace(workspace,draft._id));
  assert.equal(await data.getPostForWorkspace(workspace,draft._id),null);

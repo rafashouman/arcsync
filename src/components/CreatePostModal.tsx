@@ -18,7 +18,6 @@ import {
   Hash,
   Heart,
   ImagePlus,
-  Info,
   ListPlus,
   LoaderCircle,
   MessageCircle,
@@ -30,6 +29,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { EditorConfirm, FieldIssues, SaveStatus } from '@/src/components/EditorFeedback';
+import { useDraftAutosave } from '@/src/components/useDraftAutosave';
+import { firstIssue, postIssues, type PostIssue } from '@/src/libs/postIssues';
 import { historyEventLabel } from '@/src/libs/postHistory';
 import { nextQueueSlotsAction } from '@/src/app/actions/automationActions';
 import { listPostAccounts } from '@/src/app/actions/destinationActions';
@@ -58,10 +60,7 @@ import {
   isValidTimeZone,
   zonedDateTimeToIso,
 } from '@/src/libs/timeZones';
-import {
-  canRetryPost,
-  getInstagramPublishingIssue,
-} from '@/src/libs/postValidation';
+import { canRetryPost } from '@/src/libs/postValidation';
 import type {
   PostDestination,
   PostRecord,
@@ -215,8 +214,9 @@ function PostModalContent({
     useState<boolean>(() => {
       const dests = selectedPost?.destinations ?? [];
       if (dests.length <= 1) return false;
-      const times = dests.map((d) => d.scheduledFor).filter(Boolean);
-      return new Set(times).size > 1;
+      // A draft may have a time for only some of its networks.
+      if (selectedPost?.status === 'draft') return dests.some((d) => d.scheduledFor);
+      return new Set(dests.map((d) => d.scheduledFor).filter(Boolean)).size > 1;
     });
 
   // Active tab in "Legenda": 'all' or a specific platform
@@ -233,7 +233,16 @@ function PostModalContent({
   const [confirmScheduleModal, setConfirmScheduleModal] = useState<
     null | { publishNow: boolean }
   >(null);
-  const [confirmDiscardModal, setConfirmDiscardModal] = useState(false);
+  const [confirming, setConfirming] = useState<'leave' | 'delete' | 'retry' | null>(null);
+  // Which button was pressed with something missing: from then on, empty fields are pointed out too.
+  const [attempted, setAttempted] = useState<'schedule' | 'now' | null>(null);
+  // Accounts and network defaults fill themselves in; only what the user does is worth saving.
+  const [touched, setTouched] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Preview state
   const [previewPlatform, setPreviewPlatform] = useState<SocialPlatform>(
@@ -399,12 +408,6 @@ function PostModalContent({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const hasTikTokSelected = selectedPlatforms.includes('tiktok');
-  const tiktokDisclosureMissing =
-    hasTikTokSelected &&
-    tiktokCommercialContent &&
-    !tiktokBrandOrganic &&
-    !tiktokBrandContent;
-
   const tiktokAccountId =
     destinations.find((d) => d.platform === 'tiktok')?.accountId ||
     accounts.find((a) => a.platform === 'tiktok')?.id;
@@ -494,26 +497,141 @@ function PostModalContent({
     selectedPost?.status === 'processing' ||
     selectedPost?.publishMayHaveSucceeded === true;
 
-  // Detect if user has unsaved work to protect against accidental close
-  const hasUnsavedChanges = !lockedPost && (
-    selectedPost
-      ? caption !== (selectedPost.caption ?? '') ||
-        mediaUrls.length !== (selectedPost.mediaUrls?.length ?? 0) ||
-        selectedPlatforms.join(',') !== (selectedPost.platforms ?? []).join(',')
-      : (
-        caption.trim().length > 0 ||
-        mediaUrls.length > 0 ||
-        selectedPlatforms.length > 0
-      )
-  );
+  const canAutosave = !lockedPost && (!selectedPost || selectedPost.status === 'draft');
 
-  const handleRequestClose = () => {
+  // Keep a date the user chose or imported; an untouched default is not a plan.
+  const hasPlannedDate =
+    Boolean(selectedPost?.scheduledFor ?? selectedPost?.suggestedFor) ||
+    (!selectedPost && selectedDate !== null) ||
+    scheduledDate !== initialDateTime.date ||
+    time !== initialDateTime.time;
+  const plannedDestinations: PostDestination[] = selectedPlatforms.map((platform) => {
+    const existing = destinations.find((d) => d.platform === platform);
+    return {
+      ...existing,
+      platform,
+      accountId: existing?.accountId || accounts.find((a) => a.platform === platform)?.id || '',
+      format:
+        existing?.format ??
+        (platform === 'facebook'
+          ? getDefaultFacebookFormat(mediaUrls)
+          : platform === 'instagram'
+            ? 'feed'
+            : 'video'),
+      // All networks share one date unless the user asked for a date per network.
+      scheduledFor: useCustomSchedulePerNetwork ? existing?.scheduledFor || undefined : undefined,
+    };
+  });
+  const draftInput = {
+    caption,
+    platforms: selectedPlatforms,
+    destinations: plannedDestinations,
+    scheduledFor: null as string | null,
+    suggestedFor: hasPlannedDate ? zonedDateTimeToIso(scheduledDate, time, timeZone) : null,
+    timeZone,
+    mediaUrls,
+    tiktokTitle,
+    tiktokPrivacyLevel: tiktokPrivacyLevel || null,
+    tiktokAllowComments,
+    tiktokAllowDuet,
+    tiktokAllowStitch,
+    tiktokCommercialContent,
+    tiktokBrandOrganic,
+    tiktokBrandContent,
+    tiktokConsent,
+  };
+  const hasContent =
+    Boolean(caption.trim()) ||
+    mediaUrls.length > 0 ||
+    (hasTikTokSelected && Boolean(tiktokTitle.trim())) ||
+    plannedDestinations.some((d) => d.caption?.trim() || d.youtube);
+  const autosave = useDraftAutosave({
+    active: canAutosave && touched,
+    // Picking a network alone does not start a draft, but it does change an existing one.
+    savable: hasContent || Boolean(selectedPost && selectedPlatforms.length),
+    snapshot: JSON.stringify(draftInput),
+    input: draftInput,
+    postId: selectedPost?._id ?? null,
+    onLeave: () => router.refresh(),
+  });
+  const postId = autosave.draftId;
+  const unsaved = !lockedPost && touched && autosave.dirty;
+
+  const findIssues = (publishNow: boolean, at: number) =>
+    postIssues({
+      caption,
+      mediaUrls,
+      destinations: plannedDestinations,
+      tiktok: {
+        title: tiktokTitle,
+        creatorError: tiktokCreatorInfoError,
+        maxSeconds: tiktokCreatorInfo?.maxVideoPostDurationSeconds ?? null,
+        videoSeconds: videoDurationSeconds,
+        privacyLevel: tiktokPrivacyLevel,
+        consent: tiktokConsent,
+        commercial: tiktokCommercialContent,
+        brandOrganic: tiktokBrandOrganic,
+        brandContent: tiktokBrandContent,
+      },
+      schedule: publishNow ? null : { date: scheduledDate, time, timeZone },
+      now: at,
+    });
+  const issues = lockedPost
+    ? []
+    : findIssues(attempted === 'now', now).filter((issue) => attempted || !issue.missing);
+  const has = (field: PostIssue['field'], target?: string) =>
+    issues.some((issue) => issue.field === field && issue.target === target) || undefined;
+
+  const showIssue = (issue: PostIssue) => {
+    if (issue.field === 'options') setShowAdvancedSettings(true);
+    if (issue.field === 'caption' && issue.platform) {
+      const own = issue.platform === 'tiktok' ? tiktokTitle.trim() : plannedDestinations.find((d) => d.platform === issue.platform)?.caption;
+      setActiveCaptionTab(own ? issue.platform : 'all');
+    }
+    window.setTimeout(() => {
+      const name = issue.field === 'options' ? `options-${issue.platform}` : issue.field;
+      const box = dialogRef.current?.querySelector(`[data-field="${name}"]`);
+      const control = (issue.target && document.getElementById(issue.target)) || box?.querySelector<HTMLElement>('textarea, select:enabled, input:enabled:not([type=file]), button:enabled');
+      (control || box)?.scrollIntoView({ block: 'center' });
+      control?.focus({ preventScroll: true });
+    });
+  };
+
+  const requestPublish = (publishNow: boolean, at: number) => {
+    const first = firstIssue(findIssues(publishNow, at));
+    setErrorMessage('');
+    setNow(at);
+    setAttempted(publishNow ? 'now' : 'schedule');
+    if (first) showIssue(first);
+    else setConfirmScheduleModal({ publishNow });
+  };
+
+  const finish = (stored = false) => {
+    closeModal();
+    // Autosaves do not touch the page behind the editor.
+    if (stored || autosave.status.state !== 'idle') router.refresh();
+  };
+
+  const handleRequestClose = async () => {
     if (isBusy || isUploading) return;
-    if (hasUnsavedChanges) {
-      setConfirmDiscardModal(true);
+    if (confirmScheduleModal || confirming) {
+      setConfirmScheduleModal(null);
+      setConfirming(null);
       return;
     }
-    closeModal();
+    if (!unsaved || (canAutosave && !postId && !hasContent)) return finish();
+    if (canAutosave) {
+      setPendingAction('draft');
+      const stored = await autosave.flush();
+      setPendingAction(null);
+      if (stored) return finish(true);
+    }
+    setConfirming('leave');
+  };
+
+  const discardChanges = async () => {
+    await autosave.hold();
+    finish();
   };
 
   const timeZoneOptions = [...new Set([timeZone, ...COMMON_TIME_ZONES])];
@@ -533,11 +651,6 @@ function PostModalContent({
     accounts.find((a) => a.platform === previewPlatform)?.name ||
     previewPlatformDetails.label;
 
-  const instagramPublishingIssue = getInstagramPublishingIssue(
-    destinations.find((d) => d.platform === 'instagram')?.caption || caption,
-    destinations.find((d) => d.platform === 'instagram')?.mediaUrls ??
-      mediaUrls,
-  );
   const minDateValue = getDateTimeInputValues(
     new Date().toISOString(),
     timeZone,
@@ -596,7 +709,7 @@ function PostModalContent({
     if (queueStatus.busy) return;
     setQueueStatus({ busy: true, error: '' });
     try {
-      const result = await nextQueueSlotsAction(1, [], selectedPost?._id);
+      const result = await nextQueueSlotsAction(1, [], postId ?? undefined);
       if (!result.success) {
         setQueueStatus({ busy: false, error: result.error });
         return;
@@ -735,159 +848,29 @@ function PostModalContent({
     }
   };
 
-  const validateBeforeSchedule = (
-    asDraft: boolean,
-    publishNow: boolean,
-    now: number,
-  ) => {
-    if (!asDraft && selectedPlatforms.length === 0) {
-      setErrorMessage('Selecione ao menos um canal (rede social) para agendar.');
-      return false;
-    }
-
-    if (
-      !asDraft &&
-      selectedPlatforms.includes('instagram') &&
-      instagramPublishingIssue
-    ) {
-      setErrorMessage(instagramPublishingIssue);
-      return false;
-    }
-
-    if (!asDraft && hasTikTokSelected) {
-      if (!tiktokCreatorInfo) {
-        setErrorMessage(
-          tiktokCreatorInfoError ||
-            'Aguarde a consulta das opções da sua conta TikTok antes de agendar.',
-        );
-        setShowAdvancedSettings(true);
-        return false;
-      }
-      if (
-        videoDurationSeconds === null ||
-        videoDurationSeconds > tiktokCreatorInfo.maxVideoPostDurationSeconds
-      ) {
-        setErrorMessage(
-          videoDurationSeconds === null
-            ? 'Anexe um vídeo válido e aguarde carregar a duração para o TikTok.'
-            : `O vídeo excede o limite de ${tiktokCreatorInfo.maxVideoPostDurationSeconds} segundos da sua conta TikTok.`,
-        );
-        return false;
-      }
-      if (!tiktokPrivacyLevel) {
-        setErrorMessage(
-          'Selecione quem pode assistir ao vídeo nas Configurações Avançadas do TikTok.',
-        );
-        setShowAdvancedSettings(true);
-        return false;
-      }
-      if (!tiktokConsent) {
-        setErrorMessage(
-          'Marque a confirmação de direitos de uso do TikTok na coluna direita (Configurações avançadas) antes de agendar.',
-        );
-        setShowAdvancedSettings(true);
-        return false;
-      }
-    }
-
-    if (!asDraft && !publishNow) {
-      const unifiedIso = zonedDateTimeToIso(scheduledDate, time, timeZone);
-      if (!unifiedIso) {
-        setErrorMessage(
-          'Esse horário não existe no fuso selecionado. Escolha outro horário.',
-        );
-        return false;
-      }
-      if (new Date(unifiedIso).getTime() <= now) {
-        setErrorMessage('Escolha uma data e horário no futuro.');
-        return false;
-      }
-    }
-
-    return true;
-  };
-
-  const executeSave = async (
-    asDraft: boolean,
-    publishNow: boolean,
-    now: number,
-  ) => {
+  const executeSave = async (asDraft: boolean, publishNow: boolean, at: number) => {
     setConfirmScheduleModal(null);
-    if (!validateBeforeSchedule(asDraft, publishNow, now)) return;
-
-    const scheduledFor = asDraft
-      ? null
-      : publishNow
-        ? new Date(now + 5_000).toISOString()
-        : zonedDateTimeToIso(scheduledDate, time, timeZone);
-
-    // Keep a date the user chose or imported; an untouched default is not a plan.
-    const hasPlannedDate =
-      Boolean(selectedPost?.scheduledFor ?? selectedPost?.suggestedFor) ||
-      scheduledDate !== initialDateTime.date ||
-      time !== initialDateTime.time;
-    const suggestedFor =
-      asDraft && hasPlannedDate
-        ? zonedDateTimeToIso(scheduledDate, time, timeZone)
-        : null;
-
+    setConfirming(null);
     setPendingAction(asDraft ? 'draft' : 'schedule');
     setErrorMessage('');
     try {
-      const normalizedDestinations = selectedPlatforms.map((platform) => {
-        const existing = destinations.find((d) => d.platform === platform);
-        const fallbackAccountId =
-          existing?.accountId ||
-          accounts.find((a) => a.platform === platform)?.id ||
-          '';
-        const defaultFormat =
-          platform === 'facebook'
-            ? getDefaultFacebookFormat(mediaUrls)
-            : platform === 'instagram'
-              ? 'feed'
-              : 'video';
-        return {
-          platform,
-          accountId: fallbackAccountId,
-          format: existing?.format ?? defaultFormat,
-          ...existing,
-          // Default behavior: ALL networks share the exact same date/time unless custom per-network schedule is enabled
-          scheduledFor:
-            useCustomSchedulePerNetwork && !publishNow && !asDraft
-              ? existing?.scheduledFor || undefined
-              : undefined,
-        };
-      });
-
-      const input = {
-        caption,
-        platforms: selectedPlatforms,
-        destinations: normalizedDestinations,
-        scheduledFor,
-        suggestedFor,
-        timeZone,
-        mediaUrls,
-        tiktokTitle,
-        tiktokPrivacyLevel: tiktokPrivacyLevel || null,
-        tiktokAllowComments,
-        tiktokAllowDuet,
-        tiktokAllowStitch,
-        tiktokCommercialContent,
-        tiktokBrandOrganic,
-        tiktokBrandContent,
-        tiktokConsent,
-      };
-      const result = selectedPost
-        ? await updateScheduledPost(
-            selectedPost._id,
-            input,
-            asDraft,
-            publishNow,
-          )
+      // An autosave still on its way must not land after this and undo the schedule.
+      const id = await autosave.hold();
+      const input = asDraft
+        ? draftInput
+        : {
+            ...draftInput,
+            suggestedFor: null,
+            destinations: publishNow ? plannedDestinations.map((d) => ({ ...d, scheduledFor: undefined })) : plannedDestinations,
+            scheduledFor: publishNow ? new Date(at + 5_000).toISOString() : zonedDateTimeToIso(scheduledDate, time, timeZone),
+          };
+      const result = id
+        ? await updateScheduledPost(id, input, asDraft, publishNow)
         : await createScheduledPost(input, asDraft, publishNow);
 
       if (!result.success) {
         setErrorMessage(result.error);
+        autosave.resume();
         return;
       }
 
@@ -895,6 +878,7 @@ function PostModalContent({
       router.refresh();
     } catch (error) {
       console.error('Erro ao salvar agendamento:', error);
+      autosave.resume();
       setErrorMessage(
         'Não foi possível salvar. Verifique sua conexão e tente novamente.',
       );
@@ -904,24 +888,22 @@ function PostModalContent({
   };
 
   const handleDelete = async () => {
-    if (
-      !selectedPost ||
-      !window.confirm('Deseja excluir este agendamento?')
-    ) {
-      return;
-    }
-
+    setConfirming(null);
     setPendingAction('delete');
     setErrorMessage('');
     try {
-      const result = await deleteScheduledPost(selectedPost._id);
+      const id = await autosave.hold();
+      if (!id) return closeModal();
+      const result = await deleteScheduledPost(id);
       if (!result.success) {
+        autosave.resume();
         setErrorMessage(result.error);
         return;
       }
       closeModal();
       router.refresh();
     } catch (error) {
+      autosave.resume();
       console.error('Erro ao excluir agendamento:', error);
       setErrorMessage(
         'Não foi possível excluir o agendamento. Tente novamente.',
@@ -937,6 +919,10 @@ function PostModalContent({
     setPendingAction('duplicate');
     setErrorMessage('');
     try {
+      if (unsaved && !(await autosave.flush())) {
+        setErrorMessage('Salve as alterações antes de duplicar.');
+        return;
+      }
       const result = await duplicatePostAsDraft(selectedPost._id, timeZone);
       if (!result.success) {
         setErrorMessage(result.error);
@@ -954,15 +940,8 @@ function PostModalContent({
   };
 
   const handleRetry = async () => {
-    if (
-      !selectedPost ||
-      !window.confirm(
-        'Tentar novamente as plataformas com falha confirmada? Plataformas já publicadas serão preservadas.',
-      )
-    ) {
-      return;
-    }
-
+    if (!selectedPost) return;
+    setConfirming(null);
     setPendingAction('retry');
     setErrorMessage('');
     try {
@@ -998,34 +977,26 @@ function PostModalContent({
       onCancel={(event) => {
         // Prevent Esc from closing immediately and losing user data
         event.preventDefault();
-        handleRequestClose();
+        void handleRequestClose();
       }}
-      className="studio-dialog fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-black/65 p-2 text-foreground backdrop-blur-md sm:p-4"
+      className="studio-dialog fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center bg-black/65 text-foreground backdrop-blur-md sm:p-4"
     >
-      <section className="relative flex h-[95dvh] w-[98vw] max-w-[1400px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/70">
+      <section className="relative flex h-dvh w-full max-w-[1400px] flex-col overflow-hidden border-line sm:h-[95dvh] sm:rounded-2xl sm:border bg-surface shadow-2xl shadow-black/70">
         {/* Top Header */}
         <header className="flex shrink-0 items-center justify-between border-b border-line bg-surface px-5 py-3.5 sm:px-7">
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline rounded-lg bg-brand-500/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-brand-300">
-              Estúdio de Publicação
-            </span>
-            <h2
-              id="post-modal-title"
-              className="text-base font-semibold text-heading sm:text-lg"
-            >
-              {selectedPost ? 'Editar publicação' : 'Agendar publicação'}
+          <div className="min-w-0">
+            <h2 id="post-modal-title" className="text-lg font-semibold text-heading">
+              {selectedPost ? 'Editar publicação' : 'Nova publicação'}
             </h2>
+            {!lockedPost && <SaveStatus status={autosave.status} autosaves={canAutosave} pending={unsaved && hasContent} unsaved={unsaved}/>}
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden text-xs text-muted sm:inline">
-              Proteção ativa: clicar fora não fecha a janela
-            </span>
             <button
               type="button"
-              onClick={handleRequestClose}
+              onClick={() => void handleRequestClose()}
               disabled={isBusy || isUploading}
               aria-label="Fechar"
-              className="rounded-lg border border-line p-2 text-muted transition hover:bg-raised hover:text-heading disabled:opacity-50"
+              className="icon-button"
             >
               <X size={18} />
             </button>
@@ -1100,7 +1071,7 @@ function PostModalContent({
                     </summary>
                     <ol className="mt-1 space-y-0.5 rounded-lg border border-line bg-surface p-2">
                       {selectedPost.history.map((h, i) => (
-                        <li key={i} className="text-[11px]">
+                        <li key={i} className="text-xs">
                           {h.at} — {historyEventLabel(h.event)}{' '}
                           {h.states
                             ?.map((s) => `${s.platform}: ${s.state}`)
@@ -1118,20 +1089,16 @@ function PostModalContent({
         {/* Main 3-Column mLabs-style Studio Workspace */}
         <fieldset
           disabled={lockedPost || isBusy || isUploading}
+          onChangeCapture={() => setTouched(true)}
+          onClickCapture={() => setTouched(true)}
+          onDropCapture={() => setTouched(true)}
           className="custom-scrollbar flex-1 overflow-y-auto"
         >
           <div className="studio-layout">
             <section className="studio-targets">
             <h3><Send size={16} aria-hidden="true"/> Onde publicar?</h3>
-              <div>
-                <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-foreground">
-                    Redes sociais
-                  </span>
-                  <span className="text-[11px] text-muted">
-                    Clique para ativar/desativar
-                  </span>
-                </div>
+              <div data-field="networks">
+                <p className="studio-label mb-2.5">Redes sociais</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {platforms.map(({ id, label, Icon, activeClass, badgeClass }) => {
                     const isSelected = selectedPlatforms.includes(id);
@@ -1158,16 +1125,19 @@ function PostModalContent({
                         </span>
                         <span className="flex items-center gap-1">
                           {label}
-                          {isSelected && <Check size={12} />}
+                          {isSelected && (issues.some((issue) => issue.platform === id)
+                            ? <AlertCircle size={13} className="text-warning" role="img" aria-label="Precisa de ajuste"/>
+                            : <Check size={13} aria-hidden="true"/>)}
                         </span>
                       </button>
                     );
                   })}
                 </div>
+                <FieldIssues issues={issues} field="networks"/>
 
                 {/* Format selector row for selected platforms (e.g. Feed / Reels / Carrossel / Story) */}
                 {selectedPlatforms.length > 0 && (
-                  <div className="mt-3 space-y-2 rounded-xl border border-line bg-background p-3">
+                  <div data-field="format" className="mt-3 space-y-2 rounded-xl border border-line bg-background p-3">
                     {selectedPlatforms.map((platform) => {
                       const meta = platforms.find((p) => p.id === platform)!;
                       const dest = destinations.find(
@@ -1194,12 +1164,13 @@ function PostModalContent({
                               <button
                                 key={f.value}
                                 type="button"
+                                aria-pressed={currentFormat === f.value}
                                 onClick={() =>
                                   updateDestination(platform, {
                                     format: f.value,
                                   })
                                 }
-                                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                                className={`min-h-9 rounded-lg px-3 py-1 text-[13px] font-medium transition ${
                                   currentFormat === f.value
                                     ? 'bg-brand-500 text-white'
                                     : 'bg-raised text-muted hover:text-foreground'
@@ -1222,20 +1193,21 @@ function PostModalContent({
                     })}
                     {destinations.find((d) => d.platform === 'instagram')
                       ?.format === 'story' && (
-                      <p className="text-[11px] text-warning">
+                      <p className="text-xs text-warning">
                         Story aceita 1 foto ou vídeo e não exibe legenda de
                         texto.
                       </p>
                     )}
+                    <FieldIssues issues={issues} field="format"/>
                   </div>
                 )}
               </div>
-              <div>
+              <div data-field="account">
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-foreground">
+                  <span className="studio-label">
                     Perfis de destino
                   </span>
-                  <span className="text-[11px] text-muted">
+                  <span className="text-xs text-muted">
                     {accounts.length}{' '}
                     {accounts.length === 1 ? 'conta ativa' : 'contas ativas'}
                   </span>
@@ -1271,7 +1243,7 @@ function PostModalContent({
                               <span
                                 className={`flex h-6 w-6 items-center justify-center rounded-full ${meta.badgeClass}`}
                               >
-                                {profileName ? <span aria-hidden="true" className="text-[10px] font-bold">{profileName.replace(/^@/, '').slice(0,2).toLocaleUpperCase('pt-BR')}</span> : <meta.Icon size={13}/>}
+                                {profileName ? <span aria-hidden="true" className="text-xs font-bold">{profileName.replace(/^@/, '').slice(0,2).toLocaleUpperCase('pt-BR')}</span> : <meta.Icon size={13}/>}
                               </span>
                               <span className="text-xs font-medium text-foreground">
                                 <meta.Icon size={12} className="inline"/> {meta.label}
@@ -1285,7 +1257,7 @@ function PostModalContent({
                                   accountId: e.target.value,
                                 })
                               }
-                              className="max-w-[190px] truncate rounded-md border border-line bg-background px-2.5 py-1 text-xs text-foreground outline-none focus:border-brand-400/50"
+                              className="min-w-0 max-w-[190px] truncate rounded-md border border-line bg-background px-2.5 py-1 text-xs text-foreground outline-none focus:border-brand-400/50"
                             >
                               <option value="">Selecione uma conta</option>
                               {platformAccounts.map((a) => (
@@ -1300,15 +1272,16 @@ function PostModalContent({
                     )}
                   </div>
                 )}
+                <FieldIssues issues={issues} field="account"/>
               </div>
             </section>
             <section className="studio-content">
             <h3><FileText size={16} aria-hidden="true"/> O que publicar?</h3>
-              <div className="flex flex-1 flex-col">
+              <div data-field="caption" className="flex flex-1 flex-col">
                 <div className="mb-2 flex items-center justify-between">
                   <label
                     htmlFor="post-caption"
-                    className="text-xs font-semibold text-foreground"
+                    className="studio-label"
                   >
                     Legenda
                   </label>
@@ -1322,7 +1295,7 @@ function PostModalContent({
                           updateDestination(activeCaptionTab, { caption });
                         }
                       }}
-                      className="text-[11px] font-medium text-brand-300 hover:text-brand-200"
+                      className="text-xs font-medium text-brand-300 hover:text-brand-200"
                     >
                       Copiar texto da aba &ldquo;Todos&rdquo;
                     </button>
@@ -1360,7 +1333,9 @@ function PostModalContent({
                           setActiveCaptionTab(platform);
                           setPreviewPlatform(platform);
                         }}
-                        title={`Personalizar texto para ${meta.label}`}
+                        aria-pressed={activeCaptionTab === platform}
+                        aria-label={`Texto só do ${meta.label}`}
+                        title={`Texto só do ${meta.label}`}
                         className={`relative flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                           activeCaptionTab === platform
                             ? 'border-b-2 border-amber-400 bg-raised text-heading'
@@ -1378,6 +1353,7 @@ function PostModalContent({
                             title="Texto personalizado ativo"
                           />
                         )}
+                        {issues.some((issue) => issue.field === 'caption' && issue.platform === platform) && <AlertCircle size={13} className="text-warning" aria-hidden="true"/>}
                       </button>
                     );
                   })}
@@ -1390,6 +1366,8 @@ function PostModalContent({
                       id="post-caption"
                       value={caption}
                       readOnly={isWriting}
+                      aria-invalid={has('caption')}
+                      aria-describedby={has('caption') && 'caption-issues'}
                       maxLength={MAX_CAPTION_LENGTH}
                       onChange={(event) => setCaption(event.target.value)}
                       placeholder="Digite o texto principal do seu post (será usado em todas as redes selecionadas)..."
@@ -1402,6 +1380,8 @@ function PostModalContent({
                       aria-label="Texto tiktok"
                       value={tiktokTitle}
                       readOnly={isWriting}
+                      aria-invalid={has('caption')}
+                      aria-describedby={has('caption') && 'caption-issues'}
                       maxLength={2200}
                       onChange={(event) => setTikTokTitle(event.target.value)}
                       placeholder={`Texto específico para o TikTok (em branco, usa o texto da aba "Todos")...`}
@@ -1417,6 +1397,8 @@ function PostModalContent({
                         )?.caption ?? ''
                       }
                       readOnly={isWriting}
+                      aria-invalid={has('caption')}
+                      aria-describedby={has('caption') && 'caption-issues'}
                       maxLength={MAX_CAPTION_LENGTH}
                       onChange={(event) =>
                         updateDestination(activeCaptionTab, {
@@ -1432,7 +1414,7 @@ function PostModalContent({
                   )}
 
                   {/* Bottom Toolbar inside Text Editor (like mLabs) */}
-                  <div className="flex items-center justify-between border-t border-line bg-raised px-3 py-2 text-[11px] text-muted">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 whitespace-nowrap border-t border-line bg-raised px-3 py-2 text-xs text-muted">
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
@@ -1488,18 +1470,19 @@ function PostModalContent({
                     </div>
                   </div>
                 </div>
+                <FieldIssues id="caption-issues" issues={issues} field="caption"/>
                 <p role="status" className={writingError.text ? 'mt-2 text-xs text-negative' : 'mt-2 text-xs text-muted empty:hidden'}>
                   {writingError.text ? <>{writingError.text}{writingError.automation && <> <Link href="/settings/automation" target="_blank" className="font-semibold underline">Abrir Automação</Link></>}</>
                     : replacedText?.tab === activeCaptionTab && replacedText.after === currentTabText ? <>Escrita pela IA. Confira antes de publicar. <button type="button" className="font-semibold text-accent hover:underline" onClick={() => { setTabText(replacedText.tab, replacedText.before); setReplacedText(null); }}>Desfazer</button></>
                       : null}
                 </p>
               </div>
-              <div>
+              <div data-field="media">
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-foreground">
+                  <span className="studio-label">
                     Mídias
                   </span>
-                  <span className="text-[11px] text-muted">
+                  <span className="text-xs text-muted">
                     {imageCount} {imageCount === 1 ? 'imagem' : 'imagens'} e{' '}
                     {videoCount} {videoCount === 1 ? 'vídeo' : 'vídeos'}
                   </span>
@@ -1541,7 +1524,7 @@ function PostModalContent({
                         ? 'Enviando arquivos...'
                         : 'Clique para enviar ou clique e arraste'}
                     </span>
-                    <span className="text-[11px] text-muted">
+                    <span className="text-xs text-muted">
                       Envie imagens (JPG, PNG, WEBP) ou vídeos (MP4, MOV) · até
                       95 MB
                     </span>
@@ -1632,13 +1615,14 @@ function PostModalContent({
                     )}
                   </div>
                 )}
+                <FieldIssues issues={issues} field="media"/>
               </div>
-              <button type="button" className="dashboard-link lg:hidden" aria-expanded={mobilePreview} aria-controls="studio-preview" onClick={() => setMobilePreview(!mobilePreview)}>{mobilePreview ? 'Ocultar prévia' : 'Ver prévia'}</button>
+              <div className="lg:hidden"><button type="button" className="dashboard-link" aria-expanded={mobilePreview} aria-controls="studio-preview" onClick={() => setMobilePreview(!mobilePreview)}>{mobilePreview ? 'Ocultar prévia' : 'Ver prévia'}</button></div>
             </section>
             <section id="studio-preview" className={`studio-preview ${mobilePreview ? '' : 'hidden lg:block'}`}>
               <div className="flex flex-1 flex-col">
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-foreground">
+                  <span className="studio-label">
                     Prévia
                   </span>
                   <div className="flex items-center gap-1 rounded-lg border border-line bg-raised px-1.5 py-1">
@@ -1650,7 +1634,7 @@ function PostModalContent({
                     >
                       <ChevronLeft size={14} />
                     </button>
-                    <span className="min-w-[90px] text-center text-[11px] font-medium text-foreground">
+                    <span className="min-w-[90px] text-center text-xs font-medium text-foreground">
                       {previewPlatformDetails.label}
                     </span>
                     <button
@@ -1678,8 +1662,8 @@ function PostModalContent({
                         <p className="truncate text-xs font-bold text-slate-900">
                           {previewAccountName}
                         </p>
-                        <p className="text-[10px] text-muted">
-                          {previewDateTime.date} às {previewDateTime.time}
+                        <p className="text-xs text-muted">
+                          {previewDateTime.date.split('-').reverse().join('/')} às {previewDateTime.time}
                         </p>
                       </div>
                     </div>
@@ -1743,7 +1727,7 @@ function PostModalContent({
                           >
                             <ChevronRight size={16} />
                           </button>
-                          <span className="absolute right-2.5 top-2.5 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <span className="absolute right-2.5 top-2.5 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
                             {Math.min(
                               previewMediaIndex + 1,
                               previewMediaUrls.length,
@@ -1792,16 +1776,16 @@ function PostModalContent({
             </section>
             <section className="studio-schedule">
             <h3><CalendarIcon size={16} aria-hidden="true"/> Quando publicar?</h3>
-              <div>
+              <div data-field="schedule">
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-foreground">
+                  <span className="studio-label">
                     Data, horário e fuso
                   </span>
                   <select
                     value={timeZone}
                     onChange={(event) => setTimeZone(event.target.value)}
                     aria-label="Fuso horário"
-                    className="rounded-lg border border-line bg-background px-2 py-1 text-[11px] text-foreground outline-none focus:border-brand-400/50"
+                    className="rounded-lg border border-line bg-background px-2 py-1 text-xs text-foreground outline-none focus:border-brand-400/50"
                   >
                     {timeZoneOptions.map((zone) => (
                       <option key={zone} value={zone}>
@@ -1814,7 +1798,7 @@ function PostModalContent({
                 {/* Unified Schedule Box (mLabs style with channel icons + Date + Time) */}
                 <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.03] p-3.5">
                   <div className="mb-2.5 flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-warning/90">
+                    <span className="text-xs font-medium text-warning/90">
                       {useCustomSchedulePerNetwork
                         ? 'Horário base padrão'
                         : 'Mesma data e horário para todas as redes'}
@@ -1836,7 +1820,7 @@ function PostModalContent({
                           );
                         })
                       ) : (
-                        <span className="text-[11px] text-muted">
+                        <span className="text-xs text-muted">
                           Nenhum canal selecionado
                         </span>
                       )}
@@ -1845,13 +1829,15 @@ function PostModalContent({
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className="space-y-1">
-                      <span className="flex items-center gap-1 text-[11px] text-muted">
+                      <span className="flex items-center gap-1 text-xs text-muted">
                         <CalendarIcon size={12} /> Data
                       </span>
                       <input
                         type="date"
                         value={scheduledDate}
                         min={minDateValue}
+                        aria-invalid={has('schedule')}
+                        aria-describedby={has('schedule') && 'schedule-issues'}
                         onChange={(event) => {
                           const nextDate = event.target.value;
                           setScheduledDate(nextDate);
@@ -1868,7 +1854,7 @@ function PostModalContent({
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="flex items-center gap-1 text-[11px] text-muted">
+                      <span className="flex items-center gap-1 text-xs text-muted">
                         <Clock3 size={12} /> Horário
                       </span>
                       <input
@@ -1892,6 +1878,7 @@ function PostModalContent({
                   </div>
                 </div>
 
+                <FieldIssues id="schedule-issues" issues={issues} field="schedule"/>
                 <div className="mt-2.5 text-xs">
                   <button type="button" disabled={queueStatus.busy || isBusy || lockedPost} onClick={() => void fillNextQueueSlot()} className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline disabled:opacity-60">
                     {queueStatus.busy ? <LoaderCircle size={14} className="animate-spin" aria-hidden="true"/> : <ListPlus size={14} aria-hidden="true"/>}
@@ -2005,7 +1992,7 @@ function PostModalContent({
                     <Settings2 size={15} />
                     Opções da rede
                   </span>
-                  <span className="text-[11px] opacity-80">
+                  <span className="text-xs opacity-80">
                     {showAdvancedSettings ? 'Ocultar' : 'Abrir'}
                   </span>
                 </button>
@@ -2015,32 +2002,28 @@ function PostModalContent({
                   <div className="mt-3 space-y-4">
                     {/* TikTok settings */}
                     {hasTikTokSelected && (
-                      <section className="space-y-3 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.03] p-3.5">
+                      <section data-field="options-tiktok" className="space-y-3 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.03] p-3.5">
                         <div className="flex items-center justify-between">
                           <h3 className="text-xs font-semibold text-accent">
                             Opções obrigatórias do TikTok
                           </h3>
                           {tiktokCreatorInfo && (
-                            <span className="text-[11px] text-muted">
+                            <span className="text-xs text-muted">
                               @{tiktokCreatorInfo.creatorNickname} · máx.{' '}
                               {tiktokCreatorInfo.maxVideoPostDurationSeconds}s
                             </span>
                           )}
                         </div>
 
-                        {!tiktokCreatorInfo && !tiktokCreatorInfoError && (
+                        {!tiktokCreatorInfo && !tiktokCreatorInfoError && tiktokAccountId && !attempted && (
                           <p className="text-xs text-muted">
                             Consultando permissões da conta TikTok...
                           </p>
                         )}
-                        {tiktokCreatorInfoError && (
-                          <p role="alert" className="text-xs text-negative">
-                            {tiktokCreatorInfoError}
-                          </p>
-                        )}
+                        <FieldIssues issues={issues} field="options" platform="tiktok"/>
 
                         {!tiktokPublicPostingAllowed && tiktokCreatorInfo && (
-                          <p className="rounded-lg border border-amber-300/15 bg-amber-300/[0.05] p-2 text-[11px] leading-4 text-warning/90">
+                          <p className="rounded-lg border border-amber-300/15 bg-amber-300/[0.05] p-2 text-xs leading-4 text-warning/90">
                             Modo Sandbox / Não auditado: o TikTok exige
                             visibilidade &ldquo;Somente você (Privado)&rdquo;.
                           </p>
@@ -2049,7 +2032,7 @@ function PostModalContent({
                         <div>
                           <label
                             htmlFor="tiktok-privacy"
-                            className="mb-1 block text-[11px] font-medium text-foreground"
+                            className="mb-1 block text-xs font-medium text-foreground"
                           >
                             Quem pode assistir?{' '}
                             <span className="text-negative">*</span>
@@ -2089,6 +2072,7 @@ function PostModalContent({
                                 </option>
                               ))}
                           </select>
+                          <FieldIssues issues={issues} field="options" target="tiktok-privacy"/>
                         </div>
 
                         <div className="flex flex-wrap gap-3 pt-1">
@@ -2140,7 +2124,7 @@ function PostModalContent({
                         <div className="space-y-1.5 border-t border-line pt-2">
                           <label
                             htmlFor="tiktok-commercial-content"
-                            className="flex items-start gap-2 text-[11px] text-foreground"
+                            className="flex items-start gap-2 text-xs text-foreground"
                           >
                             <input
                               id="tiktok-commercial-content"
@@ -2160,7 +2144,7 @@ function PostModalContent({
                           </label>
                           {tiktokCommercialContent && (
                             <div className="ml-5 space-y-1.5">
-                              <label className="flex items-center gap-2 text-[11px] text-foreground">
+                              <label className="flex items-center gap-2 text-xs text-foreground">
                                 <input
                                   type="checkbox"
                                   checked={tiktokBrandOrganic}
@@ -2171,7 +2155,7 @@ function PostModalContent({
                                 />
                                 Minha própria marca
                               </label>
-                              <label className="flex items-center gap-2 text-[11px] text-foreground">
+                              <label className="flex items-center gap-2 text-xs text-foreground">
                                 <input
                                   type="checkbox"
                                   disabled={tiktokPrivacyLevel === 'SELF_ONLY'}
@@ -2183,18 +2167,14 @@ function PostModalContent({
                                 />
                                 Marca de terceiros (patrocinado)
                               </label>
-                              {tiktokDisclosureMissing && (
-                                <p className="text-[11px] text-warning">
-                                  Marque ao menos uma opção de marca acima.
-                                </p>
-                              )}
+                              <FieldIssues issues={issues} field="options" target="tiktok-commercial-content"/>
                             </div>
                           )}
                         </div>
 
                         <label
                           htmlFor="tiktok-consent"
-                          className="flex items-start gap-2 border-t border-line pt-2 text-[11px] leading-4 text-foreground"
+                          className="flex items-start gap-2 border-t border-line pt-2 text-xs leading-4 text-foreground"
                         >
                           <input
                             id="tiktok-consent"
@@ -2218,17 +2198,18 @@ function PostModalContent({
                             .
                           </span>
                         </label>
+                        <FieldIssues issues={issues} field="options" target="tiktok-consent"/>
                       </section>
                     )}
 
                     {/* YouTube settings */}
                     {selectedPlatforms.includes('youtube') && (
-                      <section className="space-y-2.5 rounded-xl border border-red-400/20 bg-red-400/[0.03] p-3.5">
+                      <section data-field="options-youtube" className="space-y-2.5 rounded-xl border border-red-400/20 bg-red-400/[0.03] p-3.5">
                         <div className="flex items-center justify-between">
                           <h3 className="text-xs font-semibold text-negative">
                             Configurações do YouTube
                           </h3>
-                          <label className="flex items-center gap-1.5 text-[11px] text-foreground">
+                          <label className="flex items-center gap-1.5 text-xs text-foreground">
                             <input
                               type="checkbox"
                               checked={Boolean(
@@ -2266,6 +2247,9 @@ function PostModalContent({
                           ?.youtube ? (
                           <div className="space-y-2 text-xs">
                             <input
+                              id="youtube-title"
+                              aria-label="Título do vídeo no YouTube"
+                              aria-invalid={has('options', 'youtube-title')}
                               placeholder="Título do vídeo (máx. 100 caracteres)"
                               maxLength={100}
                               value={
@@ -2283,7 +2267,9 @@ function PostModalContent({
                               }}
                               className="w-full rounded-lg border border-line bg-raised px-2.5 py-1.5 text-xs text-foreground"
                             />
+                            <FieldIssues issues={issues} field="options" target="youtube-title"/>
                             <select
+                              aria-label="Visibilidade no YouTube"
                               value={
                                 destinations.find(
                                   (d) => d.platform === 'youtube',
@@ -2309,7 +2295,7 @@ function PostModalContent({
                               <option value="unlisted">Não listado</option>
                               <option value="public">Público</option>
                             </select>
-                            <label className="flex items-center gap-2 text-[11px] text-foreground">
+                            <label className="flex items-center gap-2 text-xs text-foreground">
                               <input
                                 type="checkbox"
                                 checked={
@@ -2333,7 +2319,7 @@ function PostModalContent({
                             </label>
                           </div>
                         ) : (
-                          <p className="text-[11px] text-muted">
+                          <p className="text-xs text-muted">
                             A 1ª linha do texto vira o título do vídeo e a
                             visibilidade padrão é Privado.
                           </p>
@@ -2360,14 +2346,14 @@ function PostModalContent({
         )}
 
         {/* Bottom Sticky Action Bar (mLabs style) */}
-        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-line bg-raised px-5 py-3.5 sm:px-7">
-          <div className="flex flex-wrap items-center gap-2">
+        <footer className="studio-footer">
+          <div className="studio-footer-side">
             {selectedPost ? (
               <>
                 {canRetryPost(selectedPost) && (
                   <button
                     type="button"
-                    onClick={() => void handleRetry()}
+                    onClick={() => setConfirming('retry')}
                     disabled={isBusy || isUploading}
                     className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-brand-400/30 bg-brand-500/10 px-3 text-xs font-medium text-brand-200 transition hover:bg-brand-500/20 disabled:opacity-50"
                   >
@@ -2382,7 +2368,7 @@ function PostModalContent({
                 {!lockedPost && (
                   <button
                     type="button"
-                    onClick={() => void handleDelete()}
+                    onClick={() => setConfirming('delete')}
                     disabled={isBusy || isUploading}
                     className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-rose-400/20 px-3 text-xs font-medium text-negative transition hover:bg-rose-500/10 disabled:opacity-50"
                   >
@@ -2408,36 +2394,42 @@ function PostModalContent({
                   Duplicar
                 </button>
               </>
+            ) : postId ? (
+              <button type="button" onClick={() => setConfirming('delete')} disabled={isBusy || isUploading} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-rose-400/20 px-3 text-xs font-medium text-negative transition hover:bg-rose-500/10 disabled:opacity-50">
+                <Trash2 size={14} aria-hidden="true"/> Descartar<span className="max-sm:sr-only"> rascunho</span>
+              </button>
             ) : null}
-            {!lockedPost && <span className="text-xs text-muted">{profileCount} {profileCount === 1 ? 'perfil' : 'perfis'} · {useCustomSchedulePerNetwork ? 'Horários por rede' : `${scheduledDate.split('-').reverse().join('/')} às ${time}`} · {timeZone}</span>}
+            {!lockedPost && (attempted && issues.length ? (
+              <button type="button" className="studio-missing" onClick={() => { const first = firstIssue(issues); if (first) showIssue(first); }}>
+                <AlertCircle size={15} aria-hidden="true"/>
+                <span role="status">{issues.length === 1 ? 'Falta 1 ajuste' : `Faltam ${issues.length} ajustes`}</span>
+                <span className="underline">Ver{issues.length > 1 && ' o primeiro'}</span>
+              </button>
+            ) : <span className="studio-summary text-xs text-muted">{profileCount} {profileCount === 1 ? 'perfil' : 'perfis'} · {useCustomSchedulePerNetwork ? 'Horários por rede' : `${scheduledDate.split('-').reverse().join('/')} às ${time}`} · {timeZone}</span>)}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="studio-footer-main">
             {!lockedPost && (
               <>
                 <button
                   type="button"
                   onClick={() => void executeSave(true, false, Date.now())}
                   disabled={isBusy || isUploading}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 text-xs font-medium text-foreground transition hover:bg-raised disabled:opacity-50"
+                  data-autosaves={canAutosave || undefined}
+                  className="studio-save inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 text-xs font-medium text-foreground transition hover:bg-surface disabled:opacity-50"
                 >
                   {pendingAction === 'draft' ? (
                     <LoaderCircle size={15} className="animate-spin" />
                   ) : (
                     <FileText size={14} />
                   )}
-                  Salvar rascunho
+                  {canAutosave ? 'Salvar rascunho' : 'Voltar para rascunho'}
                 </button>
 
                 <button
                   type="button"
-                  disabled={isBusy || isUploading || tiktokDisclosureMissing}
-                  onClick={() => {
-                    setErrorMessage('');
-                    if (validateBeforeSchedule(false, true, Date.now())) {
-                      setConfirmScheduleModal({ publishNow: true });
-                    }
-                  }}
+                  disabled={isBusy || isUploading}
+                  onClick={() => requestPublish(true, Date.now())}
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-brand-400/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-200 transition hover:bg-brand-500/20 disabled:opacity-50"
                 >
                   <Send size={14} />
@@ -2446,13 +2438,8 @@ function PostModalContent({
 
                 <button
                   type="button"
-                  disabled={isBusy || isUploading || tiktokDisclosureMissing}
-                  onClick={() => {
-                    setErrorMessage('');
-                    if (validateBeforeSchedule(false, false, Date.now())) {
-                      setConfirmScheduleModal({ publishNow: false });
-                    }
-                  }}
+                  disabled={isBusy || isUploading}
+                  onClick={() => requestPublish(false, Date.now())}
                   className="button-primary px-5 text-xs disabled:opacity-50"
                 >
                   {pendingAction === 'schedule' ? (
@@ -2461,7 +2448,7 @@ function PostModalContent({
                     <CalendarIcon size={15} />
                   )}
                   {pendingAction === 'schedule'
-                    ? 'Processando...'
+                    ? 'Agendando…'
                     : selectedPost && selectedPost.status !== 'draft'
                       ? 'Salvar alterações'
                       : 'Agendar'}
@@ -2471,102 +2458,68 @@ function PostModalContent({
           </div>
         </footer>
 
-        {/* mLabs-style Confirmation Modal before Scheduling / Publishing (matches Image 3) */}
         {confirmScheduleModal && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-6 text-center shadow-2xl">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-slate-400/40 text-foreground">
-                <Info size={32} />
-              </div>
-              <h3 className="text-base font-semibold text-heading">
-                {confirmScheduleModal.publishNow
-                  ? 'Tem certeza que deseja publicar agora?'
-                  : 'Tem certeza que deseja agendar esta publicação?'}
-              </h3>
-              <p className="mt-1.5 text-xs text-muted">
-                {confirmScheduleModal.publishNow
-                  ? 'O envio será iniciado imediatamente para todos os canais selecionados.'
-                  : useCustomSchedulePerNetwork
-                    ? 'A publicação será agendada respeitando os horários personalizados de cada canal.'
-                    : 'Confira os perfis e o horário de envio.'}
-              </p>
-              <ul className="mt-3 space-y-1 text-sm">
-                {destinations.filter(d => selectedPlatforms.includes(d.platform)).map(d => {
-                  const local = useCustomSchedulePerNetwork && d.scheduledFor ? getDateTimeInputValues(d.scheduledFor, timeZone) : { date: scheduledDate, time };
-                  return <li key={d.platform}>{platforms.find(p => p.id === d.platform)?.label} · {accounts.find(a => a.id === d.accountId)?.name || 'Perfil padrão'}{!confirmScheduleModal.publishNow && ` · ${local.date.split('-').reverse().join('/')} às ${local.time} (${timeZone})`}</li>;
-                })}
-              </ul>
-              <div className="mt-6 flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setConfirmScheduleModal(null)}
-                  className="min-w-[90px] rounded-lg border border-line bg-raised px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-raised"
-                >
-                  Não
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void executeSave(
-                      false,
-                      confirmScheduleModal.publishNow,
-                      Date.now(),
-                    )
-                  }
-                  className="min-w-[90px] rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
-                >
-                  Sim
-                </button>
-              </div>
-            </div>
-          </div>
+          <EditorConfirm
+            title={confirmScheduleModal.publishNow ? 'Publicar agora?' : selectedPost && selectedPost.status !== 'draft' ? 'Salvar as alterações?' : 'Agendar esta publicação?'}
+            actions={<>
+              <button type="button" className="studio-button" onClick={() => setConfirmScheduleModal(null)}>Voltar</button>
+              <button type="button" className="button-primary" onClick={() => void executeSave(false, confirmScheduleModal.publishNow, Date.now())}>
+                {confirmScheduleModal.publishNow ? 'Publicar agora' : selectedPost && selectedPost.status !== 'draft' ? 'Salvar alterações' : 'Agendar'}
+              </button>
+            </>}
+          >
+            <p>{confirmScheduleModal.publishNow ? 'O envio começa em seguida para:' : 'Vai sair assim:'}</p>
+            <ul>
+              {plannedDestinations.map((d) => {
+                const local = d.scheduledFor ? getDateTimeInputValues(d.scheduledFor, timeZone) : { date: scheduledDate, time };
+                const { label, Icon } = platforms.find((p) => p.id === d.platform)!;
+                return <li key={d.platform}>
+                  <Icon size={16} aria-hidden="true"/>
+                  <span>{label} · {accounts.find((a) => a.id === d.accountId)?.name || 'Perfil padrão'}</span>
+                  {!confirmScheduleModal.publishNow && <strong>{local.date.split('-').reverse().join('/')} às {local.time}</strong>}
+                </li>;
+              })}
+            </ul>
+            {!confirmScheduleModal.publishNow && <p>Horários no fuso {timeZone}.</p>}
+          </EditorConfirm>
         )}
 
-        {/* Guard Modal when clicking X with unsaved changes */}
-        {confirmDiscardModal && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-2xl border border-line bg-raised p-6 text-center shadow-2xl">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/10 text-warning">
-                <AlertCircle size={28} />
-              </div>
-              <h3 className="text-base font-semibold text-heading">
-                Sair sem salvar?
-              </h3>
-              <p className="mt-1.5 text-xs text-muted">
-                Você preencheu informações neste post. Se fechar agora sem
-                salvar como rascunho ou agendar, as alterações serão perdidas.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setConfirmDiscardModal(false)}
-                  className="rounded-lg bg-brand-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-600"
-                >
-                  Continuar editando
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmDiscardModal(false);
-                    void executeSave(true, false, Date.now());
-                  }}
-                  className="rounded-lg border border-line bg-raised px-4 py-2 text-xs font-semibold text-foreground transition hover:bg-raised"
-                >
-                  Salvar rascunho e sair
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmDiscardModal(false);
-                    closeModal();
-                  }}
-                  className="rounded-lg border border-rose-400/25 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-negative transition hover:bg-rose-500/20"
-                >
-                  Descartar alterações
-                </button>
-              </div>
-            </div>
-          </div>
+        {confirming === 'leave' && (
+          <EditorConfirm
+            title="Sair sem salvar?"
+            actions={<>
+              <button type="button" className="button-primary" onClick={() => setConfirming(null)}>Continuar editando</button>
+              <button type="button" className="studio-button studio-button-danger" onClick={() => void discardChanges()}>Descartar alterações</button>
+            </>}
+          >
+            <p>{canAutosave
+              ? 'Não foi possível guardar o que você mudou por último. Se sair agora, essa parte se perde.'
+              : 'Esta publicação continua como estava antes. O que você mudou agora se perde.'}</p>
+          </EditorConfirm>
+        )}
+
+        {confirming === 'delete' && (
+          <EditorConfirm
+            title={canAutosave ? 'Excluir este rascunho?' : 'Excluir esta publicação?'}
+            actions={<>
+              <button type="button" className="studio-button" onClick={() => setConfirming(null)}>Voltar</button>
+              <button type="button" className="studio-button studio-button-danger" onClick={() => void handleDelete()}>Excluir</button>
+            </>}
+          >
+            <p>{canAutosave ? 'O texto e as escolhas feitas aqui serão apagados.' : 'Ela sai do calendário e não será publicada.'}</p>
+          </EditorConfirm>
+        )}
+
+        {confirming === 'retry' && (
+          <EditorConfirm
+            title="Tentar publicar de novo?"
+            actions={<>
+              <button type="button" className="studio-button" onClick={() => setConfirming(null)}>Voltar</button>
+              <button type="button" className="button-primary" onClick={() => void handleRetry()}>Tentar novamente</button>
+            </>}
+          >
+            <p>Só as redes que falharam serão tentadas. Onde já foi publicado, nada muda.</p>
+          </EditorConfirm>
         )}
       </section>
     </dialog>

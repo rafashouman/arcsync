@@ -4,7 +4,7 @@ import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { listPostAccounts } from '../actions/destinationActions';
 import BatchImporter from '@/src/components/BatchImporter';
-import SignOutButton from '@/src/components/SignOutButton';
+import PageHeader from '@/src/components/PageHeader';
 import { getCurrentUser } from '@/src/libs/authSession';
 import { getGooglePickerConfig } from '@/src/libs/googlePickerConfig';
 import { getWorkspaceContext } from '@/src/data/workspaces';
@@ -18,13 +18,7 @@ async function ImportContent() {
   if (!user) redirect('/login');
   const [workspace, connections] = await Promise.all([getWorkspaceContext(user.uid, user.email), listPostAccounts()]);
   return <>
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="text-xl font-semibold">Importar publicações</h1>
-        <p className="mt-0.5 text-xs text-muted">{workspace.workspaceName}</p>
-      </div>
-      <SignOutButton email={user.email}/>
-    </header>
+    <PageHeader title="Importar publicações" description="Suba fotos, vídeos e planilha de uma vez e agende tudo junto."/>
     {canCreateWorkspacePosts(workspace.role)
       ? <BatchImporter accounts={connections.accounts} accountsError={connections.error} needsApproval={requiresPostApproval(workspace.role)} drive={getGooglePickerConfig()}/>
       : <p className="dashboard-panel dashboard-muted text-sm">Seu papel nesta equipe não permite criar publicações.</p>}

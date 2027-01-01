@@ -9,6 +9,7 @@ import { logLabels, type LogLevel } from '@/src/libs/monitorLogs';
 import { historyEventLabel } from '@/src/libs/postHistory';
 import { getCurrentUser } from '@/src/libs/authSession';
 import { getWorkspaceContext } from '@/src/data/workspaces';
+import PageHeader from '@/src/components/PageHeader';
 import MonitorRefresh from '@/src/components/MonitorRefresh';
 import { listDeletedPostsForWorkspace, listPostsForWorkspace } from '@/src/data/posts';
 import { publishingMonitor } from '@/src/libs/publishingMonitor';
@@ -46,8 +47,7 @@ async function Monitor({ searchParams }: PageProps<'/monitoring'>) {
   const healthy = health.status === 'healthy' || health.status === 'running';
 
   return <main className={styles.page}>
-    <header className={styles.header}><div><p className={styles.workspace}>{workspace.workspaceName}</p>
-      <h1>Monitoramento</h1><p>Publicações, alertas e atividade da equipe · Horário de Brasília</p></div><MonitorRefresh/></header>
+    <PageHeader title="Monitoramento" description="Publicações, alertas e atividade da equipe, no horário de Brasília."><MonitorRefresh/></PageHeader>
 
     <section className={styles.metrics} aria-label="Estado da operação">
       <article className={styles.metric} data-tone={healthy ? 'success' : 'warning'}><Activity aria-hidden="true"/><h2>Agendador</h2>

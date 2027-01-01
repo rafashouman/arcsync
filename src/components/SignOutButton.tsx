@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut, LoaderCircle } from 'lucide-react';
 
-export default function SignOutButton({ email }: { email: string | null }) {
+export default function SignOutButton() {
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -29,30 +29,11 @@ export default function SignOutButton({ email }: { email: string | null }) {
     }
   };
 
-  return (
-    <div className="flex items-center gap-3">
-      <span className="hidden max-w-[220px] truncate text-xs text-muted sm:inline">
-        {email ?? 'Conta Arcsync'}
-      </span>
-      {errorMessage && (
-        <span role="alert" className="text-[11px] text-negative">
-          {errorMessage}
-        </span>
-      )}
-      <button
-        type="button"
-        onClick={() => void signOut()}
-        disabled={isSigningOut}
-        aria-label="Sair da conta"
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-xs font-medium text-foreground transition hover:border-line hover:bg-raised hover:text-heading disabled:opacity-50"
-      >
-        {isSigningOut ? (
-          <LoaderCircle size={14} className="animate-spin" />
-        ) : (
-          <LogOut size={14} />
-        )}
-        Sair
-      </button>
-    </div>
-  );
+  return <>
+    <button type="button" className="nav-item" onClick={() => void signOut()} disabled={isSigningOut}>
+      {isSigningOut ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true"/> : <LogOut size={18} strokeWidth={1.75} aria-hidden="true"/>}
+      <span className="nav-text">Sair da conta</span>
+    </button>
+    {errorMessage && <p role="alert" className="px-3 text-xs text-negative">{errorMessage}</p>}
+  </>;
 }
