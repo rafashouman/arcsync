@@ -1,8 +1,5 @@
-.page { width:100%; max-width:calc(var(--dashboard-width) + 48px); margin:auto; padding:32px 24px; color:var(--foreground); }
-.header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
-.header h1 { font-size:clamp(2rem, 4vw, 3.2rem); line-height:1.15; font-weight:650; letter-spacing:-.045em; color:var(--heading); }
+.page { width:100%; max-width:calc(var(--dashboard-width) + 48px); margin:auto; padding:24px; color:var(--foreground); }
 .page p, .page small { color:var(--muted); }
-.header .workspace { font-size:.85rem; color:var(--accent); font-weight:600; }
 .metrics { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:14px; }
 .metric,.panel { border:1px solid var(--line); border-radius:18px; background:var(--surface); padding:clamp(16px,2vw,26px); min-width:0; }
 .metric { --signal:var(--accent); background:linear-gradient(140deg,color-mix(in srgb,var(--signal) 10%,var(--surface)),var(--surface) 75%); }
@@ -11,7 +8,7 @@
 .metric svg { color:var(--signal); margin-bottom:14px; }
 .metric strong { display:block; font-size:clamp(1.55rem,3vw,2.25rem); color:var(--heading); }
 .metric h2,.page small,.metric p,.panel p { font-size:.85rem; }
-.panel { margin:18px 0; scroll-margin-top:125px; }
+.panel { margin:18px 0; scroll-margin-top:20px; }
 .panel h2,.empty { display:flex; align-items:center; gap:9px; }
 .panel h2 { font-size:1.1rem; font-weight:650; color:var(--heading); margin-bottom:7px; }
 .panel h2 svg,.row svg { color:var(--accent); flex-shrink:0; }

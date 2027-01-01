@@ -13,10 +13,10 @@ function subscribe(onChange: () => void) {
 export default function InstallApp() {
   const prompt = useSyncExternalStore(subscribe, () => window.arcsyncInstall, () => undefined);
   if (!prompt) return null;
-  return <button type="button" className="install-app" aria-label="Instalar o Arcsync como aplicativo" onClick={() => {
+  return <button type="button" className="nav-item" aria-label="Instalar o Arcsync como aplicativo" onClick={() => {
     // Each event opens the dialog only once.
     delete window.arcsyncInstall;
     window.dispatchEvent(new Event('arcsync-install'));
     void prompt.prompt();
-  }}><MonitorDown size={15} aria-hidden="true"/><span>Instalar app</span></button>;
+  }}><MonitorDown size={18} strokeWidth={1.75} aria-hidden="true"/><span className="nav-text">Instalar app</span></button>;
 }

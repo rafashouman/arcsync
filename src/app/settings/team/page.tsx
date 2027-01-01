@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import SignOutButton from '@/src/components/SignOutButton';
+import PageHeader from '@/src/components/PageHeader';
 import WorkspaceTeamPanel from '@/src/components/WorkspaceTeamPanel';
 import {
   getWorkspaceContext,
@@ -32,24 +30,9 @@ async function TeamContent() {
   ]);
 
   return (
-    <main className="min-h-screen px-4 py-6 text-foreground sm:px-7 sm:py-9">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8 flex items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-heading">
-            <ArrowLeft size={16} />
-            Voltar ao início
-          </Link>
-          <SignOutButton email={user.email} />
-        </header>
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
-            Configurações
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold text-heading">Equipe e permissões</h1>
-          <p className="mt-2 text-sm text-muted">
-            Convide pessoas e defina quem cria, revisa e gerencia contas sociais.
-          </p>
-        </div>
+    <main className="page-shell min-h-screen">
+      <div className="max-w-4xl">
+        <PageHeader title="Equipe e permissões" description="Convide pessoas e defina quem cria, revisa e gerencia contas sociais."/>
         <WorkspaceTeamPanel
           workspaceName={workspace.workspaceName}
           currentUserId={user.uid}

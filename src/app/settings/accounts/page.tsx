@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { ArrowLeft, Settings2 } from 'lucide-react';
-import SignOutButton from '@/src/components/SignOutButton';
+import PageHeader from '@/src/components/PageHeader';
 import AnalyticsConsentCard from '@/src/components/AnalyticsConsentCard';
 import InstagramAccounts from '@/src/components/InstagramAccounts';
 import OAuthSocialAccounts from '@/src/components/OAuthSocialAccounts';
@@ -67,30 +65,9 @@ async function AccountsContent({ searchParams }: AccountsPageProps) {
   };
 
   return (
-    <main className="min-h-screen px-4 py-6 text-foreground sm:px-7 sm:py-9">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8 flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-heading"
-          >
-            <ArrowLeft size={16} />
-            Voltar ao início
-          </Link>
-          <SignOutButton email={user.email} />
-        </header>
-
-        <div className="mb-6 flex items-start gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-400/10 text-brand-300">
-            <Settings2 size={19} />
-          </span>
-          <div>
-            <h1 className="text-xl font-semibold text-heading">Contas sociais</h1>
-            <p className="mt-1 text-sm text-muted">
-              Contas compartilhadas com o workspace {workspace.workspaceName}.
-            </p>
-          </div>
-        </div>
+    <main className="page-shell min-h-screen">
+      <div className="max-w-4xl">
+        <PageHeader title="Contas sociais" description={`Contas compartilhadas com o workspace ${workspace.workspaceName}.`}/>
 
         <InstagramAccounts
           accounts={instagramAccounts}

@@ -3,8 +3,7 @@ import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { listPostAccounts } from '../actions/destinationActions';
 import SchedulingCalendar from '@/src/components/Calendar';
-import CreatePostModal from '@/src/components/CreatePostModal';
-import SignOutButton from '@/src/components/SignOutButton';
+import PageHeader from '@/src/components/PageHeader';
 
 import { getCurrentUser } from '@/src/libs/authSession';
 import { listPostsForWorkspace } from '@/src/data/posts';
@@ -35,22 +34,9 @@ async function ScheduledContent({searchParams}: PageProps<'/calendar'>) {
 
   return (
     <>
-      <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div>
-            <h1 className="text-xl font-semibold">Calendário</h1>
-            <p className="mt-0.5 text-xs text-muted">
-              {workspace.workspaceName} · {workspaceRoleLabels[workspace.role]}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">{!isMongoConfigured && <span className="dashboard-muted text-xs">Modo demonstração</span>}
-          <SignOutButton email={user.email} />
-        </div>
-      </header>
+      <PageHeader title="Calendário" description={`Seu papel em ${workspace.workspaceName}: ${workspaceRoleLabels[workspace.role]}.`}>{!isMongoConfigured && <span className="dashboard-muted text-xs">Modo demonstração</span>}</PageHeader>
 
       <SchedulingCalendar key={status} initialFilter={status} posts={posts} names={names} canCreatePosts={canCreatePosts} />
-      {canCreatePosts && <CreatePostModal />}
     </>
   );
 }

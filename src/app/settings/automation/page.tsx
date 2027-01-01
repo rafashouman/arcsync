@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import AutomationSettings from '@/src/components/AutomationSettings';
-import SignOutButton from '@/src/components/SignOutButton';
+import PageHeader from '@/src/components/PageHeader';
 import { getWorkspaceAutomation } from '@/src/data/automation';
 import { getWorkspaceContext } from '@/src/data/workspaces';
 import { getCurrentUser } from '@/src/libs/authSession';
@@ -18,13 +18,7 @@ async function AutomationContent({ searchParams }: PageProps<'/settings/automati
   const workspace = await getWorkspaceContext(user.uid, user.email);
   const [automation, { ai: status }] = await Promise.all([getWorkspaceAutomation(workspace.workspaceId), searchParams]);
   return <>
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 className="text-xl font-semibold">Automação</h1>
-        <p className="mt-0.5 text-xs text-muted">{workspace.workspaceName}</p>
-      </div>
-      <SignOutButton email={user.email}/>
-    </header>
+    <PageHeader title="Automação" description="Defina a fila de horários e a IA que escreve as legendas."/>
     <AutomationSettings key={workspace.workspaceId} {...automation} canManage={canManageWorkspace(workspace.role)} status={typeof status === 'string' ? status : undefined}/>
   </>;
 }

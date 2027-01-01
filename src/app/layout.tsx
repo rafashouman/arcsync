@@ -62,7 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head><script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('arcsync-theme')==='light'?'light':'dark'}catch{}" + INSTALL_LISTENER }}/></head>
+      <head><script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('arcsync-theme')==='light'?'light':'dark'}catch{}try{document.documentElement.dataset.sidebar=localStorage.getItem('arcsync-sidebar')||(innerWidth<1200?'collapsed':'expanded')}catch{}" + INSTALL_LISTENER }}/></head>
       <body className="min-h-full flex flex-col">
         <AppNavigation />
         <div id="page-content" tabIndex={-1}>{children}</div>

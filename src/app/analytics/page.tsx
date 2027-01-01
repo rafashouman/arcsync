@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { ArrowLeft, BarChart3 } from 'lucide-react';
-import SignOutButton from '@/src/components/SignOutButton';
+import { BarChart3 } from 'lucide-react';
+import PageHeader from '@/src/components/PageHeader';
 import { listPostsForWorkspace } from '@/src/data/posts';
 import { getWorkspaceContext } from '@/src/data/workspaces';
 import { getCurrentUser } from '@/src/libs/authSession';
@@ -191,27 +191,7 @@ async function AnalyticsContent() {
   return (
     <main className="page-shell min-h-screen">
       <div>
-        <header className="mb-8 flex items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-heading"
-          >
-            <ArrowLeft size={16} />
-            Voltar ao início
-          </Link>
-          <SignOutButton email={user.email} />
-        </header>
-
-        <div className="mb-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
-            {workspace.workspaceName}
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold text-heading">Estatísticas</h1>
-          <p className="mt-2 text-sm text-muted">
-            Atividade do calendário e métricas de desempenho liberadas pelas
-            contas conectadas.
-          </p>
-        </div>
+        <PageHeader title="Estatísticas" description="Atividade do calendário e métricas de desempenho liberadas pelas contas conectadas."/>
 
         <section
           aria-label="Resumo das publicações"

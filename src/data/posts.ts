@@ -470,6 +470,17 @@ export async function deletePostForWorkspace(
   return post ? serializePost(post) : null;
 }
 
+/** The two numbers shown as badges in the menu. */
+export async function countPostsNeedingAction(workspaceId: string) {
+  const db = await connectDB();
+  if (!db) return { approvals: 0, attention: 0 };
+  const [approvals, attention] = await Promise.all([
+    Post.countDocuments({ workspaceId, deletedAt: null, status: 'pending', approvalStatus: 'pending' }),
+    Post.countDocuments({ workspaceId, deletedAt: null, $or: [{ status: 'failed' }, { publishMayHaveSucceeded: true }] }),
+  ]);
+  return { approvals, attention };
+}
+
 export async function listPendingApprovalPosts(workspaceId: string) {
   const db = await connectDB();
   if (!db) {
