@@ -85,17 +85,6 @@ async function Dashboard() {
     <PageHeader title={capitalize(view.today.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }))}
       description={view.leavingToday ? `${plural(view.leavingToday, 'publicação ainda sai', 'publicações ainda saem')} hoje.` : 'Nenhuma publicação para sair no restante do dia.'}/>
 
-    {pendingWork ? <section className={`dashboard-panel ${styles.attention}`} aria-labelledby="home-attention">
-      <h2 id="home-attention">Precisa de você</h2>
-      <div className={styles.notices}>
-        {connections.error && <p className="text-sm text-warning">{connections.error}</p>}
-        {connect && <Notice href="/settings/accounts" Icon={Link2}>Conecte uma rede social para suas publicações saírem</Notice>}
-        {approvals > 0 && <Notice href="/approvals" Icon={CircleCheck}>{plural(approvals, 'publicação espera', 'publicações esperam')} sua aprovação</Notice>}
-      </div>
-      {attention.length > 0 && <ul>{attention.slice(0, MAX_ATTENTION).map(({ post, reason }) => <li key={post._id}>{entry(post, `${reasons[reason]} · ${post.scheduledFor ? `${formatZonedDate(post.scheduledFor, zoneOf(post))}, ${timeOf(post)}` : 'sem data'}`)}</li>)}</ul>}
-      {attention.length > MAX_ATTENTION && <Link href="/monitoring" className="dashboard-link"><CircleAlert size={16} aria-hidden="true"/>Ver todas as {attention.length}</Link>}
-    </section> : null}
-
     <div className={styles.columns}>
       <div className={styles.main}>
         <section className="dashboard-panel" aria-labelledby="home-today">
@@ -127,6 +116,17 @@ async function Dashboard() {
         })}</ul>
       </section>
     </div>
+
+    {pendingWork ? <section className={`dashboard-panel ${styles.attention}`} aria-labelledby="home-attention">
+      <h2 id="home-attention">Precisa de você</h2>
+      <div className={styles.notices}>
+        {connections.error && <p className="text-sm text-warning">{connections.error}</p>}
+        {connect && <Notice href="/settings/accounts" Icon={Link2}>Conecte uma rede social para suas publicações saírem</Notice>}
+        {approvals > 0 && <Notice href="/approvals" Icon={CircleCheck}>{plural(approvals, 'publicação espera', 'publicações esperam')} sua aprovação</Notice>}
+      </div>
+      {attention.length > 0 && <ul>{attention.slice(0, MAX_ATTENTION).map(({ post, reason }) => <li key={post._id}>{entry(post, `${reasons[reason]} · ${post.scheduledFor ? `${formatZonedDate(post.scheduledFor, zoneOf(post))}, ${timeOf(post)}` : 'sem data'}`)}</li>)}</ul>}
+      {attention.length > MAX_ATTENTION && <Link href="/monitoring" className="dashboard-link"><CircleAlert size={16} aria-hidden="true"/>Ver todas as {attention.length}</Link>}
+    </section> : null}
   </div>;
 }
 export default function Home() {
